@@ -9,6 +9,71 @@ const controls=(p,i,hz)=>{const jump=p.inWater&&i%Math.round(hz*.24)===0;return 
 const resources=p=>JSON.stringify([p.x,p.y,p.xsp,p.ysp,p.gsp,p.angle,p.state,p.curled,p.rings,p.score,p.lives,
     p.shield,p.invulnTimer,p.invincTimer,p.shoesTimer,p.airRemaining,p.surfaceSwimming,p.dropDashReady,p.dropDashCharging,p.dropDashCharge]);
 console.log('\nScar / Rosie shared party and E swapping');
+test('every level appearance renders Rosey from the same original Sonic CD sheet',()=>{
+    for(const stage of ['z2_act2','z2_act3','z3_act2','z3_act3']){
+        const h=createGameHarness({stage}),g=h.game,art=h.sandbox.RosieArt;
+        let nativeDraws=0;
+        try{
+            const draw=art.draw;
+            art.draw=(ctx,...args)=>draw(new Proxy(ctx,{get(target,key){
+                if(key==='drawImage')return(source,...crop)=>{
+                    assert.strictEqual(typeof source.getContext,'function','use the original keyed sprite canvas');
+                    nativeDraws++;return target.drawImage(source,...crop);
+                };
+                return typeof target[key]==='function'?target[key].bind(target):target[key];
+            }}),...args);
+            const modelDraw=h.sandbox.ScarSpriteModels.draw;
+            h.sandbox.ScarSpriteModels.draw=(ctx,source,...args)=>{
+                assert(!String(source?.src||'').endsWith('/rosie.png'),'Rosey must not use a shaded replacement');
+                return modelDraw(ctx,source,...args);
+            };
+            g.titleCard=null;g.fadeAlpha=0;
+            const npc=g.getRosieActor();
+            if(npc)g.player.place((npc.actorX??npc.x)+70,0,npc.actorY??npc.y);
+            g.snapCamera();g.render();
+            assert(nativeDraws>0,stage+': NPC appearance uses the Sonic CD sprite');
+            if(g.player.companion){
+                nativeDraws=0;assert(g.player.swapCharacter());g.render();
+                assert(nativeDraws>=2,stage+': playable Rosey and her HUD use the Sonic CD sprite');
+            }
+            assert.strictEqual(art.character,'Rosey');
+        }finally{h.dispose();}
+    }
+});
+
+test('Acts 2 and 3 use Rosie original frames as both follower and playable character',()=>{
+    for(const stage of ['z3_act2','z3_act3']){
+        const h=createGameHarness({stage}),g=h.game,calls=[];
+        let rollingGradients=0;
+        const ctx=new Proxy(h.ctx,{get(target,key){
+            if(key==='drawImage')return(...args)=>calls.push(args);
+            if(key==='createRadialGradient')return(...args)=>{rollingGradients++;return target[key](...args);};
+            return typeof target[key]==='function'?target[key].bind(target):target[key];
+        }});
+        try{
+            assert(h.sandbox.RosieArt.loaded);
+            h.sandbox.ScarSpriteModels.draw=()=>assert.fail('Rosie cannot be replaced by a shaded model');
+            for(const playable of [false,true]){
+                if(playable)assert(g.player.swapCharacter());
+                const actor=playable?g.player:g.player.companion;
+                assert.strictEqual(actor.character,'rosie');
+                for(const pose of ['idle','walk','hop']){
+                    actor.state=pose==='hop'?h.sandbox.SonicEngine.STATE.AIRBORNE:h.sandbox.SonicEngine.STATE.STANDING;
+                    if(actor.isCompanion)actor.grounded=pose!=='hop';
+                    actor.gsp=actor.xsp=pose==='walk'?2:0;actor.runPhase=0;g.terrain.clock=0;
+                    calls.length=0;g.drawBody(ctx,actor);
+                    const frame=h.sandbox.RosieArt.getFrame(pose,0);
+                    assert.strictEqual(calls.length,1);
+                    assert.strictEqual(typeof calls[0][0].getContext,'function','draw the keyed original sprite canvas');
+                    assert.deepStrictEqual(calls[0].slice(1,5),[frame.x,frame.y,frame.w,frame.h]);
+                }
+                rollingGradients=0;ctx.save();g.drawBall(ctx,actor);ctx.restore();
+                assert.strictEqual(rollingGradients,1,'Rosie keeps her original rolling appearance in cel acts');
+            }
+        }finally{h.dispose();}
+    }
+});
+
 test('Rosie starts as the follower; E toggles identities without changing gameplay state',()=>{
     for(const hz of [30,60,144]){
         const {t,p}=fixture();assert.strictEqual(p.character,'scar');assert.strictEqual(p.companion.character,'rosie');

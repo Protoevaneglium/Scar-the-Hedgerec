@@ -7,6 +7,9 @@ const vm = require('vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../public/levels/rosie.js'), 'utf8');
 const png = fs.readFileSync(path.join(__dirname, '../public/assets/rosie.png'));
+assert.strictEqual(require('crypto').createHash('sha256').update(png).digest('hex'),
+    '89c38baf72885d5c3c84b61d03d5089abbde5c7e8de6a1a104b92f12a9a6c6cc',
+    'Rosey must use the owner-selected original Sonic CD sheet');
 const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
 
 function context() {
@@ -53,7 +56,10 @@ function fixture(mode = 'loaded') {
             else if (mode !== 'pending') this.onload();
         }
     }
-    const sandbox = { document: { createElement: name => { assert.strictEqual(name, 'canvas'); return atlas; } } };
+    const sandbox = {
+        document: { createElement: name => { assert.strictEqual(name, 'canvas'); return atlas; } },
+        ScarSpriteModels: { draw() { assert.fail('Rosie must retain the original sprite even in cel-shaded acts'); } },
+    };
     if (mode !== 'headless') sandbox.Image = ImageStub;
     sandbox.window = sandbox;
     vm.runInNewContext(source, sandbox, { filename: 'rosie.js' });
@@ -74,6 +80,16 @@ for (const clock of [0, 7, 14, 234, 240, 10000, NaN, Infinity, -1]) {
 assert.strictEqual(art.getFrame('idle', 0), art.frames.idle[0]);
 assert.strictEqual(art.getFrame('idle', 234), art.frames.blink[0]);
 assert.strictEqual(new Set([0, 7, 14].map(clock => art.getFrame('walk', clock))).size, 3);
+// Act 3 requests cel styling for the other characters/objects. Rosie must still
+// draw the original keyed sheet in every pose, with the same planted anchors.
+for (const state of Object.keys(art.frames)) for (const clock of [0, 7, 14, 234]) {
+    const ctx = context(), frame = art.getFrame(state, clock);
+    assert(art.draw(ctx, 100, 560, clock, { state, spriteStyle: 'cel' }));
+    assert.strictEqual(ctx.calls.length, 1);
+    assert.strictEqual(ctx.calls[0].image, atlas);
+    assert.deepStrictEqual(ctx.calls[0].args, [frame.x, frame.y, frame.w, frame.h,
+        -frame.anchorX, -frame.anchorY, frame.w, frame.h]);
+}
 for (const frames of Object.values(art.frames)) for (const frame of frames) {
     assert(frame.x >= 0 && frame.y >= 0 && frame.x + frame.w <= width && frame.y + frame.h <= height);
     assert(frame.anchorX >= 0 && frame.anchorX <= frame.w && frame.anchorY === frame.h,

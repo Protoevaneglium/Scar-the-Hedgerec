@@ -1,0 +1,225 @@
+{
+  "sources": {
+    "guardian": {
+      "file": "guardian.png",
+      "sha256": "a8d25ea04bf1dc558da8ad0e8711f41f32c64ae7ace7f92466ecb8fdd9342dfe",
+      "width": 964,
+      "height": 632,
+      "transparentColors": [
+        [
+          16,
+          112,
+          132
+        ],
+        [
+          65,
+          169,
+          184
+        ]
+      ]
+    },
+    "golem": {
+      "file": "egg-golem.png",
+      "sha256": "e95cc5af416f06ff87721c04d654631e317faf5080e15615889e35b1518b7be6",
+      "width": 1160,
+      "height": 727,
+      "transparentColors": [
+        [
+          242,
+          153,
+          170
+        ],
+        [
+          223,
+          100,
+          128
+        ]
+      ]
+    },
+    "ruby": {
+      "file": "phantom-ruby.png",
+      "sha256": "68ab369fa55cb3def5227773d106b50dded62593870a2fb38f2702b52fcd61ba",
+      "width": 1556,
+      "height": 1924,
+      "transparentColors": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          85,
+          255
+        ]
+      ]
+    }
+  },
+  "frames": {
+    "guardian0": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 300,
+        "y": 234,
+        "w": 60,
+        "h": 106
+      },
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 60,
+        "h": 106
+      },
+      "pixelSha256": "aadf7df0cf0b41302880e599fd66f77b54cfafcc7ee7933dbf18d2d85f9a0495"
+    },
+    "guardian1": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 364,
+        "y": 234,
+        "w": 60,
+        "h": 106
+      },
+      "atlasRect": {
+        "x": 66,
+        "y": 2,
+        "w": 60,
+        "h": 106
+      },
+      "pixelSha256": "0b140afeb2b763f32cf6a701b34b21c63a60e68fe3753e55ea3cd675df2a1390"
+    },
+    "guardian2": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 428,
+        "y": 234,
+        "w": 60,
+        "h": 106
+      },
+      "atlasRect": {
+        "x": 130,
+        "y": 2,
+        "w": 60,
+        "h": 106
+      },
+      "pixelSha256": "1ad437298e6d1a7bbb7a3ece89f92cafa1dc1b485a3ded77ed0c2d2178c2ee51"
+    },
+    "guardian3": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 500,
+        "y": 234,
+        "w": 60,
+        "h": 106
+      },
+      "atlasRect": {
+        "x": 194,
+        "y": 2,
+        "w": 60,
+        "h": 106
+      },
+      "pixelSha256": "5e3e24b0c0bdb9b753452e96a504392c6124ef14627407a66c4522ae05e85d99"
+    },
+    "guardian4": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 572,
+        "y": 234,
+        "w": 60,
+        "h": 106
+      },
+      "atlasRect": {
+        "x": 258,
+        "y": 2,
+        "w": 60,
+        "h": 106
+      },
+      "pixelSha256": "178825ca0179b0d657b658337cd96637029ec510978134ab8f3c957b0db6a397"
+    },
+    "guardianTurn": {
+      "source": "guardian",
+      "sourceRect": {
+        "x": 300,
+        "y": 505,
+        "w": 60,
+        "h": 110
+      },
+      "atlasRect": {
+        "x": 322,
+        "y": 2,
+        "w": 60,
+        "h": 110
+      },
+      "pixelSha256": "492315bdc32e55a8add6abf41ef14494fa7b1772bb1a04e66bfa0a8eeb4e311e"
+    },
+    "golem": {
+      "source": "golem",
+      "sourceRect": {
+        "x": 24,
+        "y": 233,
+        "w": 113,
+        "h": 184
+      },
+      "atlasRect": {
+        "x": 386,
+        "y": 2,
+        "w": 113,
+        "h": 184
+      },
+      "pixelSha256": "51ba54e951efdfbc303cd688f9a022d372824db9b950c00c210e1c7f0126f11a"
+    },
+    "golemOpen": {
+      "source": "golem",
+      "sourceRect": {
+        "x": 144,
+        "y": 276,
+        "w": 96,
+        "h": 141
+      },
+      "atlasRect": {
+        "x": 503,
+        "y": 2,
+        "w": 96,
+        "h": 141
+      },
+      "pixelSha256": "02051fbef664c156eaf404cf74956669033de4f4fe6f348470eeafc1318fa006"
+    },
+    "fist": {
+      "source": "golem",
+      "sourceRect": {
+        "x": 360,
+        "y": 248,
+        "w": 72,
+        "h": 32
+      },
+      "atlasRect": {
+        "x": 603,
+        "y": 2,
+        "w": 72,
+        "h": 32
+      },
+      "pixelSha256": "f503542835cb7c280312938c392112e85da4ae03cd1b89f7f34dde96ed064cef"
+    },
+    "ruby": {
+      "source": "ruby",
+      "sourceRect": {
+        "x": 78,
+        "y": 180,
+        "w": 366,
+        "h": 400
+      },
+      "atlasRect": {
+        "x": 679,
+        "y": 2,
+        "w": 366,
+        "h": 400
+      },
+      "pixelSha256": "a5d50441f306ed3aeb73b1c6d6aae522e9f9dcb862a6a87f69e6c18344019549",
+      "componentSeed": {
+        "x": 180,
+        "y": 200
+      }
+    }
+  },
+  "atlasSha256": "207e244b3949ad01826d2340524387480681f59457ed2ba2acf31bb85da900f6"
+}

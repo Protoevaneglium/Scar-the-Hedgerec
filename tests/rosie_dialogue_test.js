@@ -283,7 +283,7 @@ test('the same database loads directly in a browser without Node or network APIs
     const browser = sandbox.window.RosieDialogue;
     assert.strictEqual(typeof browser.create, 'function');
     const state = browser.create();
-    assert.strictEqual(browser.start(state, { rings: 10 }).speaker, 'Rosie');
+    assert.strictEqual(browser.start(state, { rings: 10 }).speaker, 'Rosey');
     assert.strictEqual(browser.choose(state, 1, browser.view(state).revision), true);
     assert.strictEqual(browser.view(state).nodeId, 'sanctuary');
     assert.strictEqual(browser.close(state), true);

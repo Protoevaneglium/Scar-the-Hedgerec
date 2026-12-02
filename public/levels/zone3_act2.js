@@ -9,7 +9,7 @@
     const art = (name,...args) => root.NeonLabyrinthArt?.[name]?.(...args);
     E.Terrain.registerLevel('z3_act2', {
         title: 'Neon Labyrinth Act 2', zone: 3, zoneName: 'NEON LABYRINTH', act: 2,
-        isBossAct: false, nextStage: null, bgm: 'assets/neon_labyrinth.wav',
+        isBossAct: false, nextStage: 'z3_act3', bgm: 'assets/neon_labyrinth.wav',
         startX: 0, endX: 19200, deathY: 1540, probeY: -650,
         cameraMinY: -400, cameraMaxY: 1050, wallJump: true,
         spritePresentation: 'volume', changingSkies: true,

@@ -181,6 +181,7 @@ public final class ReleaseSmokeTest {
     }
     private void startGame() throws Exception {
         until("window.ScarHost && document.getElementById('intro-video')");
+        assertEquals("true", js("document.getElementById('intro-video').poster.endsWith('/assets/intro_boot.png')"));
         js("document.getElementById('intro-video').dispatchEvent(new Event('error'));true");
         until("getComputedStyle(document.getElementById('intro-credit')).display!=='none'");
         assertEquals("\"by Gavin and Travis Stange\"", js("document.getElementById('intro-credit').textContent"));
@@ -241,6 +242,19 @@ public final class ReleaseSmokeTest {
             assertTrue(route.getInt("lives")>=3);
         }finally{pairEvent(runDown,MotionEvent.ACTION_UP,right,right,1);}
         Log.i("ScarQA","Neon Labyrinth native water, party and complete Rosie route passed");
+    }
+    private void checkPhantomRosey() throws Exception {
+        Log.i("ScarQA", "Testing Phantom Guardian native swaps and original Sonic CD Rosey");
+        js("window.sonicGame.loadStage('z3_act3',{skipTitleCard:true,skipFade:true});true");
+        until("window.RosieArt.loaded && window.sonicGame.player.companion.character==='rosie'");
+        assertEquals("\"Rosey\"", js("window.RosieArt.character"));
+        assertEquals("\"assets/rosie.png\"", js("window.RosieArt.source"));
+        tap(button("#btn-swap"));
+        until("window.sonicGame.player.character==='rosie' && window.sonicGame.player.companion.character==='scar'");
+        capture("v"+BuildConfig.VERSION_NAME+"-android-phantom.png");
+        tap(button("#btn-swap"));
+        until("window.sonicGame.player.character==='scar' && window.sonicGame.player.companion.character==='rosie'");
+        assertEquals("true", js("document.getElementById('btn-swap').textContent.includes('Rosey')"));
     }
     private void capture(String name) throws Exception {
         CountDownLatch drawn = new CountDownLatch(1);
@@ -317,9 +331,10 @@ public final class ReleaseSmokeTest {
             checkNativeController();
 
             JSONArray stages = new JSONArray((String)new JSONTokener(js("JSON.stringify(window.sonicGame.getCampaignStages())")).nextValue());
-            assertEquals(8, stages.length());
+            assertEquals(9, stages.length());
             assertEquals("z3_act1", stages.getString(6));
             assertEquals("z3_act2", stages.getString(7));
+            assertEquals("z3_act3", stages.getString(8));
             for (int i=0;i<stages.length();i++) {
                 String stage = stages.getString(i);
                 Log.i("ScarQA", "Rendering checkpoints and lifecycle test: " + stage);
@@ -364,6 +379,7 @@ public final class ReleaseSmokeTest {
                     Log.i("ScarQA", "Mirage Aqueduct native touch route reached the signpost");
                 }
                 if(stage.equals("z3_act2"))checkNeonPartyAndWater();
+                if(stage.equals("z3_act3"))checkPhantomRosey();
             }
             for (int i=0;i<8;i++) backgroundAndResume();
             Log.i("ScarQA", "Rapid lifecycle churn complete; checking Rosie assist");

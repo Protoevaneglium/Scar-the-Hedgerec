@@ -26,14 +26,14 @@ function expectedFrames(atlas) {
         dw: frame.display.w, dh: frame.display.h, ax: frame.display.ax, ay: frame.display.ay,
     }]));
 }
-function checkDraw(record, atlas, en) {
+function checkDraw(record, atlas, en, style) {
     const images = record.calls.filter(call => call.method === 'drawImage');
     assert.strictEqual(images.length, 1, `${en.type || en.kind} must render exactly one source-sheet sprite`);
     assert.strictEqual(record.calls.filter(call => ['ellipse', 'fillRect', 'strokeRect', 'fillText'].includes(call.method)).length, 0,
         'normally loaded enemy bodies must not be replaced or augmented with invented shapes');
     const draw = images[0];
     let [image, sx, sy, w, h, dx, dy, dw, dh] = draw.args;
-    if (image.src === 'assets/models/sprite_models.png') {
+    if (image.src === (style === 'cel' ? 'assets/models/sprite_cel.png' : 'assets/models/sprite_models.png')) {
         // The owner's 2.5D presentation permits verified derivatives, retaining the same
         // species, animation selection and source-crop anchors. Validate the inverse mapping.
         const entry = Object.entries(models.frames).find(([, f]) => f.x === sx && f.y === sy && f.w === w && f.h === h);
@@ -91,7 +91,7 @@ test('every normally loaded campaign enemy uses its verified atlas instead of pr
             for (const clock of [0, 13, 37, 79, 121]) for (let index = 0; index < g.terrain.enemies.length; index++) {
                 const enemy = g.terrain.enemies[index], before = JSON.stringify(enemy);
                 g.terrain.clock = clock; r.clear(); g.drawEnemy(r.ctx, enemy, index);
-                checkDraw(r, atlas, enemy);
+                checkDraw(r, atlas, enemy, g.terrain.levelDef?.spriteStyle);
                 assert.strictEqual(JSON.stringify(enemy), before, 'drawing cannot change an enemy or its collision state');
             }
             assert.strictEqual(h.ctx.depth, 0, `${stage}: drawing state must balance`);

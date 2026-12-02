@@ -288,7 +288,7 @@ for (const stage of game.getCampaignStages()) {
     const calls = [];
     ctx.drawImage = (source, ...args) => {
         if (source === game.animalSheet) calls.push(args);
-        else if (source.src === 'assets/models/sprite_models.png') {
+        else if (source.src === (terrain.levelDef?.spriteStyle === 'cel' ? 'assets/models/sprite_cel.png' : 'assets/models/sprite_models.png')) {
             const entry = Object.entries(sandbox.ScarSpriteModelData.frames).find(([key, frame]) =>
                 key.startsWith('animals.png:') && frame.x === args[0] && frame.y === args[1]
                 && frame.w === args[2] && frame.h === args[3]);

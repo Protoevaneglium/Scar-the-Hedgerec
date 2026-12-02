@@ -34,6 +34,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Exercise controllers in the real local-server browser
         run: npm run test:gamepad-browser -- chromium
+      - name: Verify opening order and the Phantom Guardian encounter
+        run: |
+          npm run test:intro-browser
+          npm run test:zone3-act3-browser
       - name: Install WebKit on macOS
         if: runner.os == 'macOS'
         run: npx playwright install webkit
@@ -45,4 +49,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: controller-${{ runner.os }}
-          path: output/qa/controller-*
+          path: |
+            output/qa/controller-*
+            output/qa/intro/
+            output/qa/phantom-guardian/

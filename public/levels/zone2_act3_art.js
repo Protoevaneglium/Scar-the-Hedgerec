@@ -217,7 +217,7 @@
             root.RosieArt?.draw?.(c, n.actorX, n.actorY, g.terrain.clock, n);
             c.save(); c.textAlign = 'center'; c.font = 'bold 10px monospace';
             c.fillStyle = '#fff4d0'; c.strokeStyle = '#44334f'; c.lineWidth = 3;
-            c.strokeText('ROSIE', n.actorX, n.actorY - 56); c.fillText('ROSIE', n.actorX, n.actorY - 56);
+            c.strokeText('ROSEY', n.actorX, n.actorY - 56); c.fillText('ROSEY', n.actorX, n.actorY - 56);
             if (n.message && n.messageTimer > 0 && !n.conversation?.active) {
                 const width = Math.min(290, c.measureText(n.message).width + 20);
                 const x = clamp(n.actorX, g.camX + width / 2 + 8, g.camX + g.W - width / 2 - 8), top = n.actorY - 94;
@@ -287,7 +287,7 @@
             const n = b.ally, cool = Math.max(0, n?.assistCooldown || 0), busy = !!n?.assistPhase;
             c.font = 'bold 10px monospace'; c.textAlign = 'center'; c.fillStyle = '#ffe5b0';
             const assistKey = g.input?.gamepadConnected ? 'X' : 'C';
-            const label = b.defeated ? 'TEAM VICTORY · FREE THE ANIMALS →' : busy ? 'ROSIE IS CRACKING THE ARMOR!' : cool > 0 ? 'TAG ASSIST RECHARGING' : assistKey + ' · TAG ASSIST';
+            const label = b.defeated ? 'TEAM VICTORY · FREE THE ANIMALS →' : busy ? 'ROSEY IS CRACKING THE ARMOR!' : cool > 0 ? 'TAG ASSIST RECHARGING' : assistKey + ' · TAG ASSIST';
             c.fillText(label, g.W / 2, y + 31);
             if (!b.defeated) {
                 c.fillStyle = '#51445f'; c.fillRect(x0 + 80, y + 38, width - 160, 4);

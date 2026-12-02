@@ -5,6 +5,11 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+assert(/<video\b[^>]*id="intro-video"[^>]*poster="assets\/intro_boot\.png"/.test(html),
+    'the loading poster must show the SCAR boot logo before the opening video');
+assert(/class="intro-title-fallback"[^>]*src="assets\/intro_title\.png"/.test(html),
+    'the title art stays available only as the existing media-failure fallback');
+assert(fs.statSync(path.join(__dirname, '../public/assets/intro_boot.png')).size > 0);
 const start = html.indexOf('function runIntro(onDone) {');
 const end = html.indexOf("window.addEventListener('DOMContentLoaded'", start);
 assert(start >= 0 && end > start);

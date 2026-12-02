@@ -10,7 +10,7 @@ function tables() {
     return { scar: get('SCAR_FRAMES'), enemies: get('ENEMY_FRAMES'), common: get('COMMON_SPRITES'),
         objects: require('../public/sonic-engine').PALMTREE_SPRITES };
 }
-function renderRelief(pixels, w, h) {
+function renderRelief(pixels, w, h, cel = false) {
     const W=(w+2*PAD)*SCALE,H=(h+2*PAD)*SCALE,out=Buffer.alloc(W*H*4);
     const distances=new Float32Array(w*h), heights=new Float32Array(w*h);
     const opaque=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&pixels[(y*w+x)*4+3]>100;
@@ -23,6 +23,7 @@ function renderRelief(pixels, w, h) {
         distances[i]=d;heights[i]=1.1+Math.sqrt(Math.min(6,d)) * 1.65;
     }
     function paint(x,y,z,r,g,b,a,light){
+        if(cel)light=light<.68?.5:light<.96?.82:1.15;
         const px=Math.round((PAD+x+z*.62)*SCALE),py=Math.round((PAD+y-z*.46)*SCALE);
         for(let yy=0;yy<SCALE;yy++)for(let xx=0;xx<SCALE;xx++){
             const X=px+xx,Y=py+yy;if(X<0||Y<0||X>=W||Y>=H)continue;
@@ -46,7 +47,19 @@ function renderRelief(pixels, w, h) {
         const light=Math.max(.64,Math.min(1.22,.70+diffuse*.38));
         paint(x,y,0,pixels[k],pixels[k+1],pixels[k+2],pixels[k+3],light);
     }
-    return { data:out,width:W,height:H,volumePixels:heights.reduce((n,z)=>n+(z>0?1:0),0),maxDepth:Math.max(...heights) };
+    if(cel){
+        // A narrow ink contour around the projected silhouette; source colors and
+        // feet anchors remain tied to the native crop. Build-time only.
+        const ink=Buffer.from(out);
+        for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+            const k=(y*W+x)*4;if(out[k+3])continue;
+            if([k-4,k+4,k-W*4,k+W*4].some(i=>out[i+3]>100)){
+                ink[k]=25;ink[k+1]=22;ink[k+2]=45;ink[k+3]=255;
+            }
+        }
+        ink.copy(out);
+    }
+    return { data:out,width:W,height:H,volumePixels:heights.reduce((n,z)=>n+(z>0?1:0),0),maxDepth:heights.reduce((a,b)=>Math.max(a,b),0) };
 }
 async function build() {
     const t=tables(), rects=new Map(), sources={};
@@ -65,12 +78,18 @@ async function build() {
         'capsuleIdle','capsuleOpen','capsuleBroken'])collect('common_objects.png',t.common[name]);
     collect('palmtree_objects.png',t.objects);
     collect('animals.png',Array.from({length:36},(_,i)=>({x:i%3*32,y:Math.floor(i/3)*32,w:32,h:32})));
+    collect('rosie.png',require('../public/levels/rosie').frames);
+    const bossManifest=path.join(ROOT,'public/assets/phantom_boss_sources/manifest.json');
+    if(fs.existsSync(bossManifest))collect('phantom_boss.png',Object.values(JSON.parse(fs.readFileSync(bossManifest)).frames).map(f=>f.atlasRect));
     for(const file of new Set([...rects.values()].map(r=>r.file))){
         const bytes=fs.readFileSync(path.join(ROOT,'public/assets',file));
         const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+        if(file==='rosie.png')for(let i=0;i<data.length;i+=4){
+            if((data[i]===4&&data[i+1]===20&&data[i+2]===83)||(data[i]===6&&data[i+1]===44&&data[i+2]===128))data[i+3]=0;
+        }
         sources[file]={data,info,sha256:sha(bytes)};
     }
-    let x=0,y=0,row=0;const frames={},layers=[];
+    let x=0,y=0,row=0;const frames={},layers=[],celLayers=[];
     for(const [key,r] of rects){
         const source=sources[r.file], pixels=Buffer.alloc(r.w*r.h*4);
         for(let yy=0;yy<r.h;yy++)source.data.copy(pixels,yy*r.w*4,((r.y+yy)*source.info.width+r.x)*4,((r.y+yy)*source.info.width+r.x+r.w)*4);
@@ -78,13 +97,16 @@ async function build() {
         if(x+model.width>WIDTH){x=0;y+=row+3;row=0;}
         frames[key]={x,y,w:model.width,h:model.height,volumePixels:model.volumePixels,maxDepth:model.maxDepth};
         layers.push({input:model.data,raw:{width:model.width,height:model.height,channels:4},left:x,top:y});
+        celLayers.push({input:renderRelief(pixels,r.w,r.h,true).data,raw:{width:model.width,height:model.height,channels:4},left:x,top:y});
         x+=model.width+3;row=Math.max(row,model.height);
     }
     const dir=path.join(ROOT,'public/assets/models');fs.mkdirSync(dir,{recursive:true});
     const png=await sharp({create:{width:WIDTH,height:y+row,channels:4,background:'#00000000'}}).composite(layers).png().toBuffer();
     fs.writeFileSync(path.join(dir,'sprite_models.png'),png);
+    const celPng=await sharp({create:{width:WIDTH,height:y+row,channels:4,background:'#00000000'}}).composite(celLayers).png().toBuffer();
+    fs.writeFileSync(path.join(dir,'sprite_cel.png'),celPng);
     const data={version:1,projection:'orthographic sprite relief; x + 0.62z, y - 0.46z',scale:SCALE,padding:PAD,
-        sourceHashes:Object.fromEntries(Object.entries(sources).map(([f,s])=>[f,s.sha256])),atlasSha256:sha(png),frames};
+        sourceHashes:Object.fromEntries(Object.entries(sources).map(([f,s])=>[f,s.sha256])),atlasSha256:sha(png),celAtlasSha256:sha(celPng),frames};
     fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify(data,null,2)+'\n');
     fs.writeFileSync(path.join(ROOT,'public/js/sprite-model-data.js'),'/* Generated by scripts/build-sprite-models.js. */\n'+
         '(function(root){root.ScarSpriteModelData='+JSON.stringify(data)+';})(typeof window!=="undefined"?window:globalThis);\n');

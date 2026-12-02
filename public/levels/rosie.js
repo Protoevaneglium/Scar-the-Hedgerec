@@ -1,4 +1,4 @@
-/** Rosie / Rosey, using the original Sonic CD sheet supplied with the project.
+/** Rosey, using the original Sonic CD sheet supplied with the project.
  * The source's identifying header and ripping credits remain intact in rosie.png.
  * Runtime color-keying removes only the two navy sheet-background colors.
  */
@@ -98,6 +98,8 @@
         ctx.translate(Math.round(x), Math.round(feetY));
         // Body/sole anchors keep her feet planted across differently sized poses.
         ctx.scale(current.facing * 1.2, 1.2);
+        // Rosey retains the original Sonic CD sprite colors and silhouette in every act,
+        // including stages that use cel shading for Scar and the environment.
         ctx.drawImage(atlas, frame.x, frame.y, frame.w, frame.h,
             -frame.anchorX, -frame.anchorY, frame.w, frame.h);
         ctx.restore();
@@ -127,7 +129,7 @@
     return {
         source, frames, getFrame, draw, drawHugArm,
         sourceName: 'Sega CD - Sonic the Hedgehog CD - Miscellaneous - Amy Rose.png',
-        character: 'Rosey (Rosie)',
+        character: 'Rosey',
         get loaded() { return ready; },
         get failed() { return failed; },
     };

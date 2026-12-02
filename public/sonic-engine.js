@@ -2371,7 +2371,8 @@
 
         swapCharacter() {
             if (!this.companion || this.gameOver || this.state === STATE.DYING
-                || this.terrain.goalPost?.spinning || this.terrain.goalPost?.cleared) return false;
+                || this.terrain.goalPost?.spinning || this.terrain.goalPost?.cleared
+                || this.terrain.capsule?.opened || this.terrain.capsule?.cleared) return false;
             this.character = this.character === 'rosie' ? 'scar' : 'rosie';
             this.companion.character = this.character === 'rosie' ? 'scar' : 'rosie';
             this.emit('characterSwap', this.character);

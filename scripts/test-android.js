@@ -46,10 +46,11 @@ const report = { schema: 1, version: release.version, serial, passed, startedAt:
     checks: ['byte-for-byte offline WAV and MP4 ranges', 'title credit and intro Start', 'simultaneous movement and jump via native WebView MotionEvents',
         'native Xbox/controller title Start, buttons, left stick, D-pad hat, pause/resume, Rosie dialogue and unplug',
         'every campaign checkpoint and era', 'Mirage Aqueduct sprite models and complete native touch route',
-        'Neon Labyrinth native swap button, repeated swim jumps, surface swimming and complete Rosie route with Scar following',
+        'Neon Labyrinth native swap button, repeated swim jumps, surface swimming and complete Rosey route with Scar following',
+        'Phantom Guardian native swapping, original Sonic CD Rosey sprite and displayed name',
         'pause/resume and rapid lifecycle churn', 'Rosie tag assist', 'activity recreation and persistent storage'],
     limitations: ['Android 15 emulator; physical phones, OS-level touch routing and Bluetooth controller hardware were not certified.'], log };
 fs.writeFileSync(path.join(root, 'output/qa/android-device.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(log);
-if (passed) for (const image of ['title', 'arena', 'mirage', 'neon']) run(['pull', '/sdcard/Android/data/' + release.applicationId + '/files/v' + release.version + '-android-' + image + '.png', path.join(root, 'output/qa/android-' + image + '.png')]);
+if (passed) for (const image of ['title', 'arena', 'mirage', 'neon', 'phantom']) run(['pull', '/sdcard/Android/data/' + release.applicationId + '/files/v' + release.version + '-android-' + image + '.png', path.join(root, 'output/qa/android-' + image + '.png')]);
 process.exitCode = passed ? 0 : 1;

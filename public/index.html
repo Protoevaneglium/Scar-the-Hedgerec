@@ -12,7 +12,7 @@
     <canvas id="game" tabindex="0" aria-label="Scar the Hedgerec gameplay"></canvas>
     <nav id="top-bar" aria-label="Stage controls">
         <button class="chip gold" id="btn-stage" title="Switch Stage (M)">Stage: Act 1</button>
-        <button class="chip" id="btn-swap" title="Swap Scar and Rosie (E)" hidden>Play Rosie · E</button>
+        <button class="chip" id="btn-swap" title="Swap Scar and Rosey (E)" hidden>Play Rosey · E</button>
         <button class="chip on" id="btn-era" title="Cycle Time Era (T)">Time: Good Future</button>
         <button class="chip" id="btn-hud" aria-pressed="false" title="Tab / G">Debug Sensors: OFF</button>
         <button class="chip on" id="btn-audio" aria-pressed="true">Audio: ON</button>
@@ -30,9 +30,9 @@
         </div>
         <div class="tgroup"><button class="tbtn jump" data-key="jump">JUMP</button></div>
     </div>
-    <button id="btn-talk" class="rosie-talk" hidden>Talk to Rosie · C</button>
+    <button id="btn-talk" class="rosie-talk" hidden>Talk to Rosey · C</button>
     <section id="rosie-dialogue" role="dialog" aria-modal="false" aria-labelledby="rosie-dialogue-title" hidden>
-        <header><div><span class="rosie-dialogue-eyebrow">A MOMENT IN THE SANCTUARY</span><h2 id="rosie-dialogue-title">Rosie</h2></div><button id="rosie-dialogue-close" data-conversation-control="close" aria-label="Leave conversation">×</button></header>
+        <header><div><span class="rosie-dialogue-eyebrow">A MOMENT IN THE SANCTUARY</span><h2 id="rosie-dialogue-title">Rosey</h2></div><button id="rosie-dialogue-close" data-conversation-control="close" aria-label="Leave conversation">×</button></header>
         <p id="rosie-dialogue-line" aria-live="polite"></p>
         <div class="rosie-dialogue-choices">
             <button id="rosie-choice-0" data-conversation-control="choice" data-choice="0"></button>
@@ -52,7 +52,7 @@
 </div>
 
 <div id="intro">
-    <video id="intro-video" src="assets/intro.mp4" poster="assets/intro_title.png" playsinline preload="auto" autoplay></video>
+    <video id="intro-video" src="assets/intro.mp4" poster="assets/intro_boot.png" playsinline preload="auto" autoplay></video>
     <img class="intro-title-fallback" src="assets/intro_title.png" alt="Scar the Hedgerec — Press Enter to start">
     <p id="intro-controller-hint" hidden></p>
     <p id="intro-credit">by Gavin and Travis Stange</p>
@@ -82,6 +82,10 @@
 <script src="levels/zone3_act1.js"></script>
 <script src="levels/zone3_act2_art.js"></script>
 <script src="levels/zone3_act2.js"></script>
+<script src="levels/phantom_boss_data.js"></script>
+<script src="levels/phantom_guardian_boss.js"></script>
+<script src="levels/zone3_act3_art.js"></script>
+<script src="levels/zone3_act3.js"></script>
 <script>
 'use strict';
 const { PHYS, HITBOX, STATE, Terrain, Player, MODE_FRAMES, PALMTREE_SPRITES, toDeg, TAU } = window.SonicEngine;
@@ -1118,7 +1122,8 @@ class Game {
         if (!Number.isSafeInteger(score) || score < 0 || score > 1000000000
             || !Number.isInteger(lives) || lives < 1 || lives > 999) return false;
         try {
-            const character = stage === this.stageName && p.companion ? p.character : 'scar';
+            const partyContinues = stage === this.stageName ? !!p.companion : Terrain.LEVELS[stage]?.companion === 'rosie';
+            const character = partyContinues && p.character === 'rosie' ? 'rosie' : 'scar';
             localStorage.setItem(this.progressKey(), JSON.stringify({ version: 1, stage, checkpoint, score, lives, shield, character }));
             return true;
         } catch (_) { return false; }
@@ -1150,6 +1155,11 @@ class Game {
             duoAssist: () => audio.shatter(),
             bossHit: (_boss, p) => { audio.shatter(); this.dust(p, 12, -p.facing, 4.2, '#ffd740'); },
             bossDefeat: () => audio.goalPost(),
+            guardianStart: () => audio.scarVoice('alright', { force: true }),
+            guardianStomp: () => { audio.shatter(); audio.boost(); },
+            guardianSink: () => audio.shatter(),
+            guardianTransform: () => { audio.boost(); audio.bossNote(); },
+            guardianCoreHit: () => { audio.shatter(); audio.bossNote(); },
             missileReflect: () => audio.spinner(),
             lavaIgnite: () => audio.lavaIgnite(),
             heatWarning: () => audio.heatWarning(),
@@ -1218,6 +1228,9 @@ class Game {
             this.player.lives = Math.max(1, prevPlayer.lives !== undefined ? prevPlayer.lives : 3);
             this.player.score = prevPlayer.score || 0;
             this.player.shield = !!prevPlayer.shield;
+            if (this.player.companion && prevPlayer.character === 'rosie') {
+                this.player.character = 'rosie'; this.player.companion.character = 'scar';
+            }
         }
 
         this.camX = 0; this.camY = 0; this.look = 0;
@@ -1419,7 +1432,7 @@ class Game {
         }
         const talk = document.getElementById('btn-talk');
         if (talk) {
-            const verb = this.canCallRosie() ? 'Call Rosie' : 'Talk to Rosie';
+            const verb = this.canCallRosie() ? 'Call Rosey' : 'Talk to Rosey';
             const label = `${verb} · ${connected ? 'X' : 'C'}`;
             if (talk.textContent !== label) talk.textContent = label;
         }
@@ -1900,7 +1913,7 @@ class Game {
     /** Helper to draw a sprite rect from `assets/palmtree_objects.png`. */
     drawModelSprite(ctx, source, sx, sy, w, h, dx, dy, dw, dh) {
         if (this.terrain.levelDef?.spritePresentation === 'volume'
-            && window.ScarSpriteModels?.draw(ctx, source, sx, sy, w, h, dx, dy, dw, dh)) return;
+            && window.ScarSpriteModels?.draw(ctx, source, sx, sy, w, h, dx, dy, dw, dh, this.terrain.levelDef.spriteStyle)) return;
         ctx.drawImage(source, sx, sy, w, h, dx, dy, dw, dh);
     }
 
@@ -3468,7 +3481,10 @@ class Game {
         ctx.fillStyle = PEACH; ctx.beginPath(); ctx.ellipse(3, 3, 4.5, 3, 0.6, 0, TAU); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(0, 0, R - 1, -0.3, 0.9); ctx.stroke();
-        if (this.terrain.levelDef?.spritePresentation === 'volume') {
+        if(this.terrain.levelDef?.spriteStyle==='cel' && p.character!=='rosie'){
+            ctx.strokeStyle='#19162d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke();
+            ctx.fillStyle='rgba(245,245,255,.65)';ctx.beginPath();ctx.ellipse(-4,-5,5,3,-.4,0,TAU);ctx.fill();
+        }else if (this.terrain.levelDef?.spritePresentation === 'volume') {
             const light = ctx.createRadialGradient(-5, -6, 1, 2, 3, R + 3);
             light.addColorStop(0, 'rgba(190,240,255,.62)');
             light.addColorStop(.48, 'rgba(170,210,255,0)');
@@ -3705,7 +3721,7 @@ class Game {
             swap.hidden = !this.player.companion;
             swap.disabled = this.paused || !!this.titleCard || !!this.actClear || this.player.gameOver || this.player.state === STATE.DYING
                 || !!this.terrain.goalPost?.spinning || !!this.terrain.goalPost?.cleared;
-            swap.textContent = this.player.character === 'rosie' ? 'Play Scar · E' : 'Play Rosie · E';
+            swap.textContent = this.player.character === 'rosie' ? 'Play Scar · E' : 'Play Rosey · E';
         }
         this.ui.drawHUD(ctx);
     }

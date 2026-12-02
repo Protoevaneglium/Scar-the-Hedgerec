@@ -1,4 +1,4 @@
-/** Local branching conversations for Rosie. Only the small state object is saved. */
+/** Local branching conversations for Rosey. Only the small state object is saved. */
 (function (root, factory) {
     'use strict';
     const api = factory();
@@ -137,7 +137,7 @@
             choice('Some space, please.', 'hug_space', { hugPreference: 'space' }),
         ] },
         hug_welcome: { topic: 'hugs', text: 'Okay! I will remember that. You can always tell me if you feel differently later.', choices: [
-            choice('Let us make a plan.', 'plan'), choice('Tell me more about your trip.', 'story'), bye('Thanks, Rosie.'),
+            choice('Let us make a plan.', 'plan'), choice('Tell me more about your trip.', 'story'), bye('Thanks, Rosey.'),
         ] },
         hug_ask: { topic: 'hugs', text: 'Of course. No surprise hugs. You can tell me when you want one, and I am still happy to talk in the meantime.', choices: [
             choice('Thanks for understanding.', 'together'), choice('What is the safest way ahead?', 'updraft'), bye('See you in a little while.'),
@@ -203,9 +203,9 @@
     }
     function view(state) {
         if (!normalize(state) || !state.active) return { open: false, nodeId: null, revision: state && token(state.revision) || 0,
-            session: state && token(state.session) || 0, speaker: 'Rosie', text: '', choices: [] };
+            session: state && token(state.session) || 0, speaker: 'Rosey', text: '', choices: [] };
         const node = nodes[state.nodeId];
-        return { open: true, nodeId: state.nodeId, revision: state.revision, session: state.session, speaker: 'Rosie',
+        return { open: true, nodeId: state.nodeId, revision: state.revision, session: state.session, speaker: 'Rosey',
             text: typeof node.text === 'function' ? node.text(state) : node.text,
             choices: node.choices.map((item, index) => ({ label: item.label, index })),
             memory: memory(state.memory) };

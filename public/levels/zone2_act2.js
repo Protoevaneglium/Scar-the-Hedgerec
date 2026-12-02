@@ -79,7 +79,7 @@
                 slides: [{ x0: 600, x1: 1800 }, { x0: 5100, x1: 6000 }, { x0: 9800, x1: 10500 },
                     { x0: 3000, x1: 3600 }, { x0: 6100, x1: 7700 }, { x0: 10700, x1: 11500 }] };
             terrain.sections = [{ name: 'Marble Chute', x: 0 }, { name: 'Furnace & Aqueduct', x: 1900 },
-                { name: 'Molten Gallery', x: 5100 }, { name: 'Sky Sanctuary', x: 8580 }, { name: 'Rosie Reunion', x: 13700 }];
+                { name: 'Molten Gallery', x: 5100 }, { name: 'Sky Sanctuary', x: 8580 }, { name: 'Rosey Reunion', x: 13700 }];
         },
         checkpoints: [
             { name: '1. Marble Chute', x: 120, y: 360 },
@@ -88,7 +88,7 @@
             { name: '4. Temple Skyway', x: 4780, y: 180 },
             { name: '5. Cloud Gate', x: 8480, y: 550.96 },
             { name: '6. Sanctuary Crown', x: 8970, y: -100 },
-            { name: '7. Rosie’s Sanctuary', x: 13740, y: 560 },
+            { name: '7. Rosey’s Sanctuary', x: 13740, y: 560 },
         ],
         objects(terrain) {
             const z = terrain.z2a2, m = z.mainSurf;
@@ -160,7 +160,7 @@
             if (z.playerRespawnSerial !== (player.respawnSerial || 0)) {
                 z.playerRespawnSerial = player.respawnSerial || 0;
                 for (const v of z.vents) v.cooldown = 0;
-                // A retry must not leave Rosie walking after a distant checkpoint.
+                // A retry must not leave Rosey walking after a distant checkpoint.
                 NPC.resetAfterRespawn(z.reunion);
             }
             const previousAge = z.lavaAge;
@@ -204,7 +204,7 @@
                 dialogueOpen: Dialogue.view(rosie.conversation).open }, h);
             if (reaction.met) {
                 player.score += 1000;
-                terrain.popups.push({ x: rosie.x, y: rosie.y - 70, text: 'ROSIE! +1000', life: 120 });
+                terrain.popups.push({ x: rosie.x, y: rosie.y - 70, text: 'ROSEY! +1000', life: 120 });
                 player.emit('rosieReunion', rosie);
             }
             if (reaction.talk) player.emit('rosieTalk', rosie);

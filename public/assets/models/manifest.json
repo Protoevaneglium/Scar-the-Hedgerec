@@ -8,9 +8,12 @@
     "enemies.png": "bd80aacccf4497706f76d17ddb45e458f4113d91260c18f4d8bbb348a32e4179",
     "common_objects.png": "ec83cca8efeb031721e112079b35aedc635b3c8dd90aa3958a1e282a5d2bf3b6",
     "palmtree_objects.png": "d41008564def53b53c5922db843bbc9f38342c7791053a45e29ef7aca920a573",
-    "animals.png": "62bab925ae53bf443e14d5e2c34c8945101d830f992dd9593837845bb84a39ef"
+    "animals.png": "62bab925ae53bf443e14d5e2c34c8945101d830f992dd9593837845bb84a39ef",
+    "rosie.png": "89c38baf72885d5c3c84b61d03d5089abbde5c7e8de6a1a104b92f12a9a6c6cc",
+    "phantom_boss.png": "207e244b3949ad01826d2340524387480681f59457ed2ba2acf31bb85da900f6"
   },
-  "atlasSha256": "81418812b780a18e56be45dda4c182b5531683aec599913b4d16faf16f69ecee",
+  "atlasSha256": "6e89841f050518485c37f82b475e418120db20b774ce542d4f41b409fb2b8cce",
+  "celAtlasSha256": "4c1bcaeed4a67393519b29dd2691e4ac10a52a6d5faccaf1e4c0fb37d67e8298",
   "frames": {
     "scar_sheet.png:0,0,48,48": {
       "x": 0,
@@ -1363,6 +1366,158 @@
       "h": 132,
       "volumePixels": 247,
       "maxDepth": 4.928983211517334
+    },
+    "rosie.png:251,53,21,37": {
+      "x": 1215,
+      "y": 3021,
+      "w": 99,
+      "h": 147,
+      "volumePixels": 456,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:419,53,21,37": {
+      "x": 1317,
+      "y": 3021,
+      "w": 99,
+      "h": 147,
+      "volumePixels": 474,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:296,101,26,37": {
+      "x": 1419,
+      "y": 3021,
+      "w": 114,
+      "h": 147,
+      "volumePixels": 524,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:334,101,21,37": {
+      "x": 0,
+      "y": 3171,
+      "w": 99,
+      "h": 147,
+      "volumePixels": 464,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:366,101,30,36": {
+      "x": 102,
+      "y": 3171,
+      "w": 126,
+      "h": 144,
+      "volumePixels": 501,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:283,53,21,37": {
+      "x": 231,
+      "y": 3171,
+      "w": 99,
+      "h": 147,
+      "volumePixels": 451,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:315,53,21,37": {
+      "x": 333,
+      "y": 3171,
+      "w": 99,
+      "h": 147,
+      "volumePixels": 466,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:251,145,26,34": {
+      "x": 435,
+      "y": 3171,
+      "w": 114,
+      "h": 138,
+      "volumePixels": 517,
+      "maxDepth": 5.141658306121826
+    },
+    "rosie.png:293,149,25,37": {
+      "x": 552,
+      "y": 3171,
+      "w": 111,
+      "h": 147,
+      "volumePixels": 522,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:2,2,60,106": {
+      "x": 666,
+      "y": 3171,
+      "w": 216,
+      "h": 354,
+      "volumePixels": 3478,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:66,2,60,106": {
+      "x": 885,
+      "y": 3171,
+      "w": 216,
+      "h": 354,
+      "volumePixels": 3505,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:130,2,60,106": {
+      "x": 1104,
+      "y": 3171,
+      "w": 216,
+      "h": 354,
+      "volumePixels": 3295,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:194,2,60,106": {
+      "x": 0,
+      "y": 3528,
+      "w": 216,
+      "h": 354,
+      "volumePixels": 3139,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:258,2,60,106": {
+      "x": 219,
+      "y": 3528,
+      "w": 216,
+      "h": 354,
+      "volumePixels": 3080,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:322,2,60,110": {
+      "x": 438,
+      "y": 3528,
+      "w": 216,
+      "h": 366,
+      "volumePixels": 3478,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:386,2,113,184": {
+      "x": 657,
+      "y": 3528,
+      "w": 375,
+      "h": 588,
+      "volumePixels": 13748,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:503,2,96,141": {
+      "x": 1035,
+      "y": 3528,
+      "w": 324,
+      "h": 459,
+      "volumePixels": 6990,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:603,2,72,32": {
+      "x": 0,
+      "y": 4119,
+      "w": 252,
+      "h": 132,
+      "volumePixels": 2232,
+      "maxDepth": 5.141658306121826
+    },
+    "phantom_boss.png:679,2,366,400": {
+      "x": 255,
+      "y": 4119,
+      "w": 1134,
+      "h": 1236,
+      "volumePixels": 96817,
+      "maxDepth": 5.141658306121826
     }
   }
 }

@@ -351,8 +351,8 @@
                 if (root.RosieArt && root.RosieArt.draw) root.RosieArt.draw(c, actorX, actorY, t, end);
                 if (!end.met) {
                     c.textAlign = 'center'; c.font = 'bold 10px monospace';
-                    c.lineWidth = 3; c.strokeStyle = '#4b3c60'; c.strokeText('ROSIE', actorX, actorY - 60);
-                    c.fillStyle = '#fff0d2'; c.fillText('ROSIE', actorX, actorY - 60);
+                    c.lineWidth = 3; c.strokeStyle = '#4b3c60'; c.strokeText('ROSEY', actorX, actorY - 60);
+                    c.fillStyle = '#fff0d2'; c.fillText('ROSEY', actorX, actorY - 60);
                     poly(c, [[actorX - 5, actorY - 52], [actorX + 5, actorY - 52], [actorX, actorY - 46]], '#ffd06e');
                 }
                 if (end.reactionTimer > 0 || end.timer > 0) {

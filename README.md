@@ -4,7 +4,7 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.6](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.6/scar-the-hedgerec-v0.0.6.apk)** — all eight acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.7](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.7/scar-the-hedgerec-v0.0.7.apk)** — all nine acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
 
 **Zone 3 Act 1 — Mirage Aqueduct:** Hydrocity / Sandopolis inspired golden ruins and turquoise aqueducts, changing skies, sprite-derived 2.5D characters and objects, water slides, launch jets, three upper routes, a continuous recovery course, and a secret treasury. Unlocks after Sanctuary Duet.
 
@@ -12,7 +12,9 @@
 
 Underwater, **tap Jump repeatedly to rise**; holding Jump supplies one stroke. **Hold S / Down near the surface to swim on your back**, steer with Left/Right, release to sink or Jump to leave the water. Air lasts 30 seconds; surface or collect a large vent bubble to refill it. Dry checkpoints sit between reservoirs.
 
-Rosie follows you throughout Neon Labyrinth. Press **E** or click **Play Rosie** to control her while Scar follows as the NPC; press E again to return to Scar. Both use the same running, jumping, rolling and swimming controls. Switching keeps your position, momentum, rings, lives, shield, power-ups and remaining air. The pair reunites at checkpoints, and your selected character is remembered when resuming the act.
+Rosey follows you throughout Neon Labyrinth and Phantom Guardian. Press **E** or click **Play Rosey** to control her while Scar follows as the NPC; press E again to return to Scar. Both use the same running, jumping, rolling and swimming controls. Switching keeps your position, momentum, rings, lives, shield, power-ups and remaining air. The pair reunites at checkpoints, and your selected character is remembered when resuming the act. Rosey uses her original Sonic CD sprite everywhere she appears.
+
+**Zone 3 Act 3 — Phantom Guardian:** Knock the Guardian into sand, strike his giant form to expose the Phantom Ruby, then attack the core. Includes Scar/Rosey switching, cel-shaded scenery and boss forms, and the shared animal-capsule rescue. The opening now shows the SCAR boot logo before the title screen, including while the video loads.
 
 📄 **[Read the Full Physics Specification (`SONIC_PHYSICS_SPEC.md`)](SONIC_PHYSICS_SPEC.md)**  
 📐 **[Level Core Foundation Blueprint (`templates/LEVEL_CORE_BLUEPRINT.md`)](templates/LEVEL_CORE_BLUEPRINT.md)** • **[Downloadable Starter Core Kit (`.zip`)](public/downloads/scar-level-core-template.zip)** *(or open `/template.html` when running locally)*
@@ -156,13 +158,13 @@ and press **Enter** — it starts the local server and opens your Android browse
   - Lava ignites globally after **15 seconds of active play**. A countdown and supplied Sonic CD warning effects announce ignition; hot lava then causes normal ring/shield damage on contact. Elevated skyways and basalt stepping stones provide safe crossings. Death pauses the timer; Reset restarts it.
   - Six marble slides build rolling momentum; three turquoise thermal updrafts launch Scar into looping sky routes, while rising sanctuary lifts and wall kicks offer alternate climbs.
   - The complete shared object kit includes rescuable badnik animals, rings, monitors, star posts, springs, giant ring, swinging platforms, bumpers, breakable walls/rocks/bridges, trap doors, and sparkling steps.
-  - Rosie notices and waves to Scar, paces around the final temple, and follows him with room to move. Tap **Up / ▲** near her to talk; she reacts to his speed and hops along when he jumps. Her movement, planted idle/blink, greetings, and real hops use the supplied Sonic CD Amy Rose/Rosey sprite sheet. The reunion awards its bonus once and opens the final goal; conversations never lock Scar's controls. The supplied sound pack adds ignition, warning, updraft, and reunion cues; original file IDs and credits are retained in `public/assets/sfx/sonic_cd_manifest.json`.
+  - Rosey notices and waves to Scar, paces around the final temple, and follows him with room to move. Tap **Up / ▲** near her to talk; she reacts to his speed and hops along when he jumps. Her movement, planted idle/blink, greetings, and real hops use the supplied Sonic CD Amy Rose/Rosey sprite sheet. The reunion awards its bonus once and opens the final goal; conversations never lock Scar's controls. The supplied sound pack adds ignition, warning, updraft, and reunion cues; original file IDs and credits are retained in `public/assets/sfx/sonic_cd_manifest.json`.
   - Continues after Marble Canopy Act 1, or open `http://localhost:3000/?nointro&stage=z2_act2`.
 - **Zone 2 Act 3 — Sanctuary Duet**:
-  - Scar and Rosie face an armored crocodile and crawfish on a floating island of purple marble, moss and ivory sanctuary columns. A short staging route keeps the shared rings, monitors, loop, spring, moving platform, checkpoint, giant ring and animal rescues.
-  - Scar says **“Alright!”** when the fight begins. The crocodile telegraphs musical-note volleys; the crawfish launches claws that return across the arena. Rosie follows, dodges and physically approaches recovering enemies to crack their shells.
-  - Press **C / controller X** or **Call Rosie** for a tag assist. An opened shell permits one spinning hit before sealing again; holding a bounce or invincibility cannot bypass armor. Rosie also assists automatically. Both enemies must fall before the animal capsule unlocks, and a death retries the encounter at its checkpoint.
-  - Boss animation and projectile crops come from the supplied Vector and Crush Crawfish sheets, with complete source sheets, credit headers and crop records under `public/assets/duo_boss_sources`. After victory Rosie returns to her existing conversation and hug behavior.
+  - Scar and Rosey face an armored crocodile and crawfish on a floating island of purple marble, moss and ivory sanctuary columns. A short staging route keeps the shared rings, monitors, loop, spring, moving platform, checkpoint, giant ring and animal rescues.
+  - Scar says **“Alright!”** when the fight begins. The crocodile telegraphs musical-note volleys; the crawfish launches claws that return across the arena. Rosey follows, dodges and physically approaches recovering enemies to crack their shells.
+  - Press **C / controller X** or **Call Rosey** for a tag assist. An opened shell permits one spinning hit before sealing again; holding a bounce or invincibility cannot bypass armor. Rosey also assists automatically. Both enemies must fall before the animal capsule unlocks, and a death retries the encounter at its checkpoint.
+  - Boss animation and projectile crops come from the supplied Vector and Crush Crawfish sheets, with complete source sheets, credit headers and crop records under `public/assets/duo_boss_sources`. After victory Rosey returns to her existing conversation and hug behavior.
   - Continues after Molten Sanctuary Act 2, or open `http://localhost:3000/?nointro&stage=z2_act3`.
 - **Custom Character Rig & Advanced High-Speed Techniques**:
   - **Scar the Hedgerec**: Full 7-frame sprite rig (`idle`, `walk1`, `walk2`, `run1`, `run2`, `death1`, `death2`) + Spin Dash ball.
@@ -214,13 +216,13 @@ Design research: [SEGA's Superstars manual](https://manual.sega.jp/sonicsupersta
 | **Down (▼)** + **Space / Z / X / C / JUMP** | Charge Spin Dash (Release **Down** to launch) |
 | **Mid-Air Hold JUMP** | Charge Mid-Air Drop Dash (hold while airborne to blast forward on landing) |
 | **Space / Z / X / C** or Touch **JUMP** | Jump (Release early for short hop; fast-forwards Act Clear tally) |
-| **C** near Rosie, or **Talk to Rosie** | Open / leave a branching conversation; **1 / 2 / 3** or click a reply to answer; **Esc** leaves. C remains Jump away from Rosie. |
+| **C** near Rosey, or **Talk to Rosey** | Open / leave a branching conversation; **1 / 2 / 3** or click a reply to answer; **Esc** leaves. C remains Jump away from Rosey. |
 | **1 – 7** (or Top-Bar **Checkpoint** button) | Warp to Stage Checkpoints |
 | **T** (or Top-Bar **Time** button) | Cycle Time Era (*Good Future* / *Present* / *Past*) |
 | **M** (or Top-Bar **Stage** button) | Switch Stage (*Zone 1 Act 1*, *Act 2*, *Act 3 Boss*, *Zone 2 Act 1*, *Physics Test*) |
 | **Tab** or **G** | Toggle Debug HUD & Sensor Raycast Overlay |
 | **R** | Reset Stage & Objects (or Restart on Game Over) |
-| **P / Esc** (or Top-Bar **Pause**) | Pause / resume; Esc closes Rosie dialogue first. |
+| **P / Esc** (or Top-Bar **Pause**) | Pause / resume; Esc closes Rosey dialogue first. |
 
 Xbox controllers work through the browser's [standard Gamepad API mapping](https://w3c.github.io/gamepad/#remapping). Connect by USB or Bluetooth, focus the game and press a controller button to let the browser detect it. Release the controls once, then use A or Menu to start. The game shows “Controller ready” when armed. Reconnecting or returning to the game requires a neutral stick and released buttons before a new action.
 
@@ -232,15 +234,15 @@ On Windows and macOS, run `scar` and use the local `http://localhost:3000` game 
 | **A** | Jump; hold for drop dash; continue results / game over |
 | **Down + A** | Charge spin dash; release Down to launch |
 | **Up + A** | Charge peel-out; release Up to launch |
-| **X** near Rosie | Open / leave a conversation |
+| **X** near Rosey | Open / leave a conversation |
 | **Up / Down**, then **A** in conversation | Select / confirm a reply |
 | **B** in conversation | Leave the conversation |
 | **Menu** | Pause / resume; A or B also resumes from pause |
 
-Keyboard, touch and controller inputs can be mixed. Controller disconnects release controller input without releasing a held keyboard or touch control. Pause freezes gameplay, deaths, results and Rosie animations; releasing the resume button prevents it from becoming a jump. The downloadable starter includes the same controller support.
+Keyboard, touch and controller inputs can be mixed. Controller disconnects release controller input without releasing a held keyboard or touch control. Pause freezes gameplay, deaths, results and Rosey animations; releasing the resume button prevents it from becoming a jump. The downloadable starter includes the same controller support.
 
 CI runs real Chromium local-server controller flows on Windows, macOS and Linux, plus WebKit on macOS. Android emulator checks dispatch native controller keys and joystick/hat events through the release Activity into the real WebView. These automated checks simulate controller states; USB/Bluetooth pairing and physical controller models still need a hardware check.
 
-In Molten Sanctuary, Rosie can approach and briefly hug Scar when he stands nearby facing away. Hearts rise from her head, and moving, turning or jumping ends the hug. Her local conversation library contains 35 branching exchanges about the ruins, routes, rings and future adventures. She remembers choices during the act, including whether Scar welcomes hugs, prefers to be asked, or wants space. Death closes the conversation while preserving those preferences; restarting the act begins fresh.
+In Molten Sanctuary, Rosey can approach and briefly hug Scar when he stands nearby facing away. Hearts rise from her head, and moving, turning or jumping ends the hug. Her local conversation library contains 35 branching exchanges about the ruins, routes, rings and future adventures. She remembers choices during the act, including whether Scar welcomes hugs, prefers to be asked, or wants space. Death closes the conversation while preserving those preferences; restarting the act begins fresh.
 
 Scar uses the supplied Sonic CD voice recordings: hugs alternate “Yes!” and “Yeah!”, extra lives use “Yes!”, act completion uses “Alright!”, and Super Peel-Out launches use “I'm outta here!”. Speech shares one voice channel with a short cooldown; hug replies take priority. Audio OFF stops speech with the other sounds. Original PCM filenames and hashes are recorded in `public/assets/sfx/sonic_cd_manifest.json`, with the phrase mapping checked against the [original sound-test PCM table](https://github.com/sonicretro/scddisasm/blob/main/src/Title%20Screen/Secrets/Sound%20Test.asm).
