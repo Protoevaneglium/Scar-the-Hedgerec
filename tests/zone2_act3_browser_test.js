@@ -60,7 +60,7 @@ test('the real Act 2 sign, tally and fade carry the campaign into the boss act',
         assert.strictEqual(g.player.rings, 0); assert.strictEqual(g.stageTime, 0);
         assert(g.titleCard && g.getStageMeta().act === 3 && g.terrain.levelDef.isBossAct);
         assert.deepStrictEqual(Array.from(g.getCampaignStages()), ['palmtree', 'z1_act2', 'z1_act3',
-            'z2_act1', 'z2_act2', 'z2_act3', 'z3_act1', 'z3_act2', 'z3_act3']);
+            'z2_act1', 'z2_act2', 'z2_act3', 'z3_act1', 'z3_act2', 'z3_act3', 'z4_act1']);
         assert.strictEqual(g.getNextCampaignStage(), 'z3_act1');
         assert(g.terrain.boss && !g.terrain.boss.active && g.terrain.capsule.lockedUntilBoss && !g.terrain.goalPost);
         healthy(h);

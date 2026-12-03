@@ -48,6 +48,10 @@ For acceptance, run the registered campaign consistency suite, full route and ch
 
 Run `npm run test:consistency` after changing an act or the core. It discovers campaign registrations from the shipped page and checks movement at 30/60/144 Hz, rewards, damage/recovery, sounds, title cards, carryover, and repeated resets. `npm test` and `npm run verify:baseline` include this check. Rebuild the starter with `npm run build:template` after changing shared code or templates.
 
+Cinder City (`z4_act1`) adapts the owner's Crisis City visual reference into original burning-city canvas art: 16,000 pixels, three supported express/roof routes over a continuous recovery street, three road loops, building interiors and a collapsing overpass. Zone 3's capsule now leads into it. It remains the campaign endpoint until the next act is built.
+
+Fire traversal is opt-in in the shared engine/runtime. Supply `fireExposure: { exposureLimitSeconds, warningRatio, recoveryDelaySeconds, recoverySeconds, repeatDamageSeconds }` on the definition and `objects.fireZones: [{ x0, x1, y, height }]` (or `surface` instead of `y`). Timings use gameplay seconds, not wall time. One capped exposure total spans all regions; overlap never multiplies it, edge hopping never resets it, and cooling requires actual time outside flames. Damage calls the ordinary shield/ring/death path and respects normal hurt protection and invincibility without clearing heat. Death, placement, retries, object resets and stage loads reset exposure. Pause, title and results freeze it. The common HEAT meter and existing `heatWarning` audio event provide feedback. Render hazardous geometry from `terrain.fireBounds(zone, x)`; decorative fire is never registered. Cinder City's 1.8s allowance, 60% warning, .25s cooling delay, 1.2s full recovery and 2s repeat interval are provisional playtest settings pending Owner tuning. Do not extend this behavior to unconfigured acts or replace existing lava mechanics.
+
 ### A. Classic 3-Act Zone Progression & 16-Bit Title Cards
 - **3-Act Zone Campaign Flow**:
   - `Act 1` → `Act 2` → `Act 3 (Boss Act)` → `Next Zone Act 1`!

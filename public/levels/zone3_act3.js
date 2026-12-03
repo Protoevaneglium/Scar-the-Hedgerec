@@ -5,7 +5,7 @@
     const Boss=root.PhantomGuardianBoss||(typeof require==='function'?require('./phantom_guardian_boss'):null);
     const art=(name,...args)=>root.PhantomGuardianArt?.[name]?.(...args);
     E.Terrain.registerLevel('z3_act3',{
-        title:'Phantom Guardian Act 3',zone:3,zoneName:'PHANTOM GUARDIAN',act:3,isBossAct:true,nextStage:null,
+        title:'Phantom Guardian Act 3',zone:3,zoneName:'PHANTOM GUARDIAN',act:3,isBossAct:true,nextStage:'z4_act1',
         bgm:'assets/phantom_guardian.wav',startX:0,endX:3320,deathY:1100,probeY:-500,
         cameraMinY:-240,cameraMaxY:400,wallJump:true,spritePresentation:'volume',spriteStyle:'cel',
         changingSkies:true,companion:'rosie',animalZone:'lz',animalTypes:['flicky','pocky'],

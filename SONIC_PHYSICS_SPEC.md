@@ -100,6 +100,12 @@ Deep water opts in with `objects.waterZones: [{x0, x1, y, physics: true}]` (opti
 
 The `WATER_PHYS` table, entry/exit transitions, repeated stroke edges, breath, bubbles and surface controls are covered at 30/60/144 Hz by `tests/zone3_act2_test.js`.
 
+### Shared Fire Exposure (Cinder City and Future Opt-In Acts)
+
+Fire does not change any movement constants. A level opts in with `fireExposure` settings and `objects.fireZones`. Regions specify `x0`, `x1`, `height` and either floor `y` or a registered `surface`. The engine samples the swept standing/rolling hitbox at intervals of at most six pixels after each movement substep. `terrain.fireBounds(zone, x)` exposes the same floor-derived bounds to artwork.
+
+Exposure accumulates once per gameplay substep across all overlaps, caps at the configured limit, and cools only outside every flame after the configured delay. Damage uses `Terrain.hurtPlayer`, preserves normal hurt/invincibility protection, and never refills the exposure budget. The repeat interval is a minimum between accepted hits; the ordinary two-second hurt timer can delay a hit further. Shields protect one normal hit; invincibility pauses damage while exposure continues. Placement, death, respawn and stage changes clear state; object resets invalidate it on the next substep. Pause and suspended tabs do not advance the gameplay clock. Cinder City's provisional values are 1.8s exposure, warning at 60%, .25s recovery delay, 1.2s full cooling and a 2s repeat interval. Owner tuning remains open. Coverage is in `tests/zone4_act1_test.js` at 30/60/144 Hz. Other acts do not opt in automatically.
+
 ### Analytical One-Sided Surface Primitives
 Rather than discrete 16x16 pixel heightmasks, [`public/sonic-engine.js`](public/sonic-engine.js) uses analytical C1-continuous surface primitives with exact mathematical tangents and one-sided normal filtering (`dot(rayDir, normal) < -0.15`):
 * **`LineSurface(x1, y1, x2, y2, layer)`**: Directed line segment where the outward surface normal points to the left of the vector `(x1, y1) -> (x2, y2)`.

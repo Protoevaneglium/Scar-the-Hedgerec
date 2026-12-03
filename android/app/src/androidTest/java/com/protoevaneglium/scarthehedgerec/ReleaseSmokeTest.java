@@ -256,6 +256,34 @@ public final class ReleaseSmokeTest {
         until("window.sonicGame.player.character==='scar' && window.sonicGame.player.companion.character==='rosie'");
         assertEquals("true", js("document.getElementById('btn-swap').textContent.includes('Rosey')"));
     }
+    private void checkCinderFireAndRoute() throws Exception {
+        Log.i("ScarQA", "Testing Cinder City fire exposure and full native touch route");
+        js("window.sonicGame.loadStage('z4_act1',{skipTitleCard:true,skipFade:true});window.sonicGame.player.place(1000,0,560);window.sonicGame.player.shield=true;window.sonicGame.player.rings=0;window.sonicGame.snapCamera();true");
+        until("window.sonicGame.player.fireExposure.warning && window.sonicGame.player.shield");
+        capture("v"+BuildConfig.VERSION_NAME+"-android-cinder-fire.png");
+        until("!window.sonicGame.player.shield && window.sonicGame.player.invulnTimer>0");
+        assertEquals("true", js("window.sonicGame.player.fireExposure.ratio>0"));
+        js("window.sonicGame.gotoCheckpoint(0);true");
+        assertEquals("0", js("window.sonicGame.player.fireExposure.frames"));
+        js("window.sonicGame.loadStage('z4_act1',{skipTitleCard:true,skipFade:true});true");
+        float[] right=button("[data-key=right]");long runDown=SystemClock.uptimeMillis();
+        pairEvent(runDown,MotionEvent.ACTION_DOWN,right,right,1);
+        JSONObject route=null;long deadline=SystemClock.uptimeMillis()+180000,nextLog=0;
+        try {
+            until("window.sonicGame.input.right");
+            do {
+                route=object("(()=>{let g=window.sonicGame;return{x:g.player.x,y:g.player.y,lives:g.player.lives,paused:g.paused,done:!!(g.terrain.goalPost.spinning||g.terrain.goalPost.cleared)};})()");
+                if(SystemClock.uptimeMillis()>=nextLog){Log.i("ScarQA","Cinder City touch route: "+route);nextLog=SystemClock.uptimeMillis()+10000;}
+                if(route.getBoolean("done"))break;
+                assertFalse("Cinder City route must remain unpaused",route.getBoolean("paused"));
+                SystemClock.sleep(250);
+            }while(SystemClock.uptimeMillis()<deadline);
+            assertTrue("Cinder City native route must finish: "+route,route!=null&&route.getBoolean("done"));
+            assertTrue("Cinder City route must not spend a life",route.getInt("lives")>=3);
+        }finally{pairEvent(runDown,MotionEvent.ACTION_UP,right,right,1);}
+        capture("v"+BuildConfig.VERSION_NAME+"-android-cinder.png");
+        Log.i("ScarQA", "Cinder City fire warning, shield damage, reset and native completion passed");
+    }
     private void capture(String name) throws Exception {
         CountDownLatch drawn = new CountDownLatch(1);
         onMain(activity -> {
@@ -331,10 +359,11 @@ public final class ReleaseSmokeTest {
             checkNativeController();
 
             JSONArray stages = new JSONArray((String)new JSONTokener(js("JSON.stringify(window.sonicGame.getCampaignStages())")).nextValue());
-            assertEquals(9, stages.length());
+            assertEquals(10, stages.length());
             assertEquals("z3_act1", stages.getString(6));
             assertEquals("z3_act2", stages.getString(7));
             assertEquals("z3_act3", stages.getString(8));
+            assertEquals("z4_act1", stages.getString(9));
             for (int i=0;i<stages.length();i++) {
                 String stage = stages.getString(i);
                 Log.i("ScarQA", "Rendering checkpoints and lifecycle test: " + stage);
@@ -380,6 +409,7 @@ public final class ReleaseSmokeTest {
                 }
                 if(stage.equals("z3_act2"))checkNeonPartyAndWater();
                 if(stage.equals("z3_act3"))checkPhantomRosey();
+                if(stage.equals("z4_act1"))checkCinderFireAndRoute();
             }
             for (int i=0;i<8;i++) backgroundAndResume();
             Log.i("ScarQA", "Rapid lifecycle churn complete; checking Rosie assist");

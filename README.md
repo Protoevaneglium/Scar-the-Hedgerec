@@ -4,7 +4,9 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.7](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.7/scar-the-hedgerec-v0.0.7.apk)** — all nine acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.8](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.8/scar-the-hedgerec-v0.0.8.apk)** — all ten acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**Zone 4 Act 1 — Cinder City:** A Crisis City-inspired burning metropolis with three elevated routes above a continuous recovery street, three road loops, building interiors and a collapsed overpass. Original city artwork, animated fire, smoke, ash and a new soundtrack accompany the shared Scar gameplay. Cross hazardous flames quickly and cool down on clear pavement; the HEAT meter and warning sound precede normal shield/ring damage. Fire timings remain configurable, with a provisional 1.8-second exposure allowance. Play at `/?stage=z4_act1&nointro` or continue after Phantom Guardian.
 
 **Zone 3 Act 1 — Mirage Aqueduct:** Hydrocity / Sandopolis inspired golden ruins and turquoise aqueducts, changing skies, sprite-derived 2.5D characters and objects, water slides, launch jets, three upper routes, a continuous recovery course, and a secret treasury. Unlocks after Sanctuary Duet.
 

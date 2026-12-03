@@ -69,6 +69,10 @@
         startX: 0,
         endX: 2600,               // Total level width in pixels (increase as map grows, e.g. 10000)
         deathY: 980,              // Bottom pit threshold (decrements 1 life & respawns or GAME OVER)
+        // Optional shared fire exposure. Supply every setting when opting in;
+        // these Cinder City playtest values remain subject to Owner tuning.
+        // fireExposure: { exposureLimitSeconds: 1.8, warningRatio: .6,
+        //     recoveryDelaySeconds: .25, recoverySeconds: 1.2, repeatDamageSeconds: 2 },
 
         theme: {
             skyTop:        '#0d1b3e',
@@ -150,6 +154,11 @@
             // Leave physics unset for decorative ankle-deep splash basins.
             waterZones: [ /* { x0: 700, x1: 1300, y: 420, physics: true } */ ],
             airVents: [ /* { x: 1000, y: 530 } — place below the waterline */ ],
+            // Fire is opt-in; draw visible bounds from terrain.fireBounds(zone,x).
+            // A zone uses y OR a registered surface, with height above its floor.
+            // Background flames never belong in this array. Shared heat HUD,
+            // warning audio, hurt protection and reset behavior are inherited.
+            fireZones: [ /* { x0: 700, x1: 900, y: 560, height: 48 } */ ],
 
             // Original object kit — uses the same sprites, collision, sounds and reset as Act 1.
             swingPlatforms: [

@@ -435,6 +435,7 @@
             this.tunnels = [];
             this.waterfalls = [];
             this.waterZones = [];
+            this.fireZones = [];
             this.airVents = [];
             this.palmTrees = [];
             this.plants = [];
@@ -600,6 +601,10 @@
                 flash: 0,
             }));
             this.waterZones = (src.waterZones || []).map((d) => ({ ...d }));
+            // Opt-in fire is distinct from scenery. One exposure budget covers
+            // every region, including overlapping flames and different routes.
+            this.fireZones = (src.fireZones || []).map(d => ({ height: 48, ...d }));
+            this.fireResetSerial = (this.fireResetSerial || 0) + 1;
             this.airVents = (src.airVents || []).map(d => ({ ...d, bubbleY: d.y, cooldown: 0 }));
             this.timePosts = (src.timePosts || []).map((d) => ({ spin: 0, active: false, ...d }));
 
@@ -1953,6 +1958,62 @@
             }
         }
 
+        fireBounds(zone, x) {
+            const at = clamp(x, zone.x0, zone.x1);
+            const bottom = zone.surface ? zone.surface.f(at) : zone.y;
+            return { x0: zone.x0, x1: zone.x1, top: bottom - zone.height, bottom };
+        }
+
+        updateFire(player, h) {
+            const config = this.levelDef?.fireExposure;
+            if (!config || !this.fireZones.length) return;
+            if (player.fireResetSerial !== this.fireResetSerial) player.resetFireExposure();
+            if (player.gameOver || player.state === STATE.DYING
+                || this.goalPost?.spinning || this.goalPost?.cleared
+                || this.capsule?.opened || this.capsule?.cleared) return;
+            const heat = player.fireExposure;
+            // Sample the swept hitbox at <= 6px intervals, covering thin hazards
+            // at the engine's hard speed cap without widening visible flames.
+            const count = Math.max(1, Math.ceil(Math.hypot(player.x - player.prevX, player.y - player.prevY) / 6));
+            let contact = null;
+            for (const zone of this.fireZones) {
+                if (Math.max(player.x, player.prevX) + player.radii.width <= zone.x0
+                    || Math.min(player.x, player.prevX) - player.radii.width >= zone.x1) continue;
+                for (let i = 0; i <= count; i++) {
+                    const x = player.prevX + (player.x - player.prevX) * i / count;
+                    const y = player.prevY + (player.y - player.prevY) * i / count;
+                    const b = this.fireBounds(zone, x);
+                    if (x + player.radii.width > b.x0 && x - player.radii.width < b.x1
+                        && y + player.radii.height > b.top && y - player.radii.height < b.bottom) { contact = zone; break; }
+                }
+                if (contact) break;
+            }
+            const limit = Math.max(1 / 60, config.exposureLimitSeconds) * 60;
+            const delay = Math.max(0, config.recoveryDelaySeconds) * 60;
+            const recovery = Math.max(1 / 60, config.recoverySeconds) * 60;
+            const interval = Math.max(1 / 60, config.repeatDamageSeconds) * 60;
+            heat.hitCooldown = Math.max(0, heat.hitCooldown - h);
+            heat.inFire = !!contact;
+            if (contact) {
+                heat.outsideFrames = 0;
+                heat.frames = Math.min(limit, heat.frames + h);
+            } else {
+                const before = heat.outsideFrames;
+                heat.outsideFrames = Math.min(delay + recovery, before + h);
+                const cooling = Math.max(0, heat.outsideFrames - delay) - Math.max(0, before - delay);
+                heat.frames = Math.max(0, heat.frames - cooling * limit / recovery);
+            }
+            heat.ratio = heat.frames / limit;
+            const warning = heat.ratio >= clamp(config.warningRatio, 0, 1);
+            if (warning && !heat.warning) player.emit('heatWarning');
+            heat.warning = warning;
+            if (contact && heat.frames >= limit - 1e-7 && heat.hitCooldown <= 0
+                && !(player.invulnTimer > 0) && !(player.invincTimer > 0)) {
+                heat.hitCooldown = interval;
+                this.hurtPlayer(player, (contact.x0 + contact.x1) / 2);
+            }
+        }
+
         hurtPlayer(player, hazardX) {
             if (player.gameOver || player.state === STATE.DYING || player.invulnTimer > 0) return;
             if (this.goalPost && (this.goalPost.spinning || this.goalPost.cleared)) return;
@@ -2210,6 +2271,7 @@
             this.deathTimer = 0;
             this.deathOffscreenY = null;
             this.deathReason = reason || 'GAME OVER';
+            this.resetFireExposure();
             this.emit('deathStart', { reason: this.deathReason, fromPit });
         }
 
@@ -2292,6 +2354,7 @@
             this.inWater = false; this.surfaceSwimming = false; this.waterZone = null;
             this.airRemaining = AIR_FRAMES; this.drownTick = -1;
             this.surfaceSwimLock = 0;
+            this.resetFireExposure();
             this.groundSurface = hit ? hit.surface : null;
             if (hit) this.groundSensors();
             this.syncWater({}, 0, false, false, true);
@@ -2300,6 +2363,11 @@
                 if (this.companion) this.companion.reset(this);
                 else this.companion = new FollowCompanion(this);
             } else this.companion = null;
+        }
+
+        resetFireExposure() {
+            this.fireResetSerial = this.terrain.fireResetSerial;
+            this.fireExposure = { frames: 0, ratio: 0, outsideFrames: 0, hitCooldown: 0, inFire: false, warning: false };
         }
 
         respawn() {
@@ -2365,6 +2433,7 @@
             this.syncWater(inp, 0, jumpPressed, false);
             this.checkGates();
             this.updateCosmetics(h);
+            this.terrain.updateFire(this, h);
             if (this.companion) this.companion.update(this, h);
             if (this.y > this.terrain.deathY) { this.die('GAME OVER', true); }
         }

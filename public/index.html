@@ -86,6 +86,8 @@
 <script src="levels/phantom_guardian_boss.js"></script>
 <script src="levels/zone3_act3_art.js"></script>
 <script src="levels/zone3_act3.js"></script>
+<script src="levels/zone4_act1_art.js"></script>
+<script src="levels/zone4_act1.js"></script>
 <script>
 'use strict';
 const { PHYS, HITBOX, STATE, Terrain, Player, MODE_FRAMES, PALMTREE_SPRITES, toDeg, TAU } = window.SonicEngine;
@@ -2008,6 +2010,7 @@ class Game {
 
         this.drawSonicCDHUD(ctx);
         this.drawWaterHUD(ctx);
+        this.drawFireHUD(ctx);
         if (this.terrain.levelDef && typeof this.terrain.levelDef.drawHUD === 'function') {
             this.terrain.levelDef.drawHUD(ctx, this);
         }
@@ -2580,6 +2583,18 @@ class Game {
             ctx.fillStyle='rgba(110,246,255,.24)'; ctx.beginPath(); ctx.arc(b.x,b.bubbleY,11,0,TAU); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.arc(b.x-3,b.bubbleY-3,4,Math.PI,Math.PI*1.6); ctx.stroke(); ctx.restore();
         }
+    }
+
+    drawFireHUD(ctx) {
+        const heat = this.player.fireExposure;
+        if (!heat?.ratio || this.player.state === STATE.DYING || this.player.gameOver || this.actClear || this.titleCard?.timer > 0) return;
+        const width = Math.min(220, this.W - 24), x = this.W / 2 - width / 2, y = this.H - 107;
+        ctx.save(); ctx.fillStyle = 'rgba(22,19,30,.92)'; ctx.fillRect(x, y, width, 36);
+        ctx.fillStyle = '#ffe3a8'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(heat.warning ? 'HEAT! EXIT THE FLAMES' : heat.inFire ? 'HEAT / KEEP MOVING' : 'HEAT / COOLING', x + 9, y + 13);
+        ctx.fillStyle = '#54434b'; ctx.fillRect(x + 9, y + 20, width - 18, 8);
+        ctx.fillStyle = heat.warning && Math.floor(this.terrain.clock / 8) % 2 ? '#fff0b0' : '#ff9e38';
+        ctx.fillRect(x + 9, y + 20, (width - 18) * heat.ratio, 8); ctx.restore();
     }
 
     drawWaterHUD(ctx) {
