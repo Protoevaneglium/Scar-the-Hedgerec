@@ -30,6 +30,28 @@ async function main(){
             const times=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<3;i++)g.render();const values=[];for(let i=0;i<24;i++){g.terrain.clock++;const at=performance.now();g.render();values.push(performance.now()-at);}return values;});
             const result={...view,...summary(times)};report.views.push(result);
             assert(result.medianMs<32,`${view.stage}/${view.cp}: sustained renderer stalls: ${result.medianMs}ms`);
+            assert(result.p95Ms<32,`${view.stage}/${view.cp}: repeated renderer stalls: ${result.p95Ms}ms p95`);
+        }
+        // Measure normal animation before the synthetic atlas stress. A bracketed
+        // blank-canvas control detects hosted compositor/RAF throttling separately
+        // from game rendering; a healthy host still requires the absolute budget.
+        const pacing=await page.evaluate(async()=>{
+            const g=sonicGame,render=g.render;
+            g.loadStage('z4_act1',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(0);g.paused=true;g.stageTime=15;
+            async function sample(count){for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);const gaps=[];let last=await new Promise(requestAnimationFrame);for(let i=0;i<count;i++){const at=await new Promise(requestAnimationFrame);gaps.push(at-last);last=at;}return gaps;}
+            function blank(){this.ctx.clearRect(0,0,this.W,this.H);}
+            try{g.render=blank;const before=await sample(60);g.render=render;const game=await sample(120);g.render=blank;const after=await sample(60);return{control:before.concat(after),game};}
+            finally{g.render=render;}
+        });
+        const intervals=values=>({...summary(values),over50ms:values.filter(t=>t>50).length});
+        report.controlFrameIntervals=intervals(pacing.control);report.frameIntervals=intervals(pacing.game);
+        const control=report.controlFrameIntervals,game=report.frameIntervals;
+        if(control.over50ms<12){
+            assert(game.over50ms<12,'steady frame scheduling must not repeatedly stall for 50ms on a healthy host');
+        }else{
+            assert(game.over50ms<=control.over50ms+12,'game must not add repeated long frames beyond the blank-canvas host control');
+            assert(game.medianMs<=control.medianMs*1.5+4,'game median pacing must remain close to the host control');
+            assert(game.p95Ms<=control.p95Ms*1.5+16,'game tail pacing must remain close to the host control');
         }
         await page.evaluate(()=>{const g=sonicGame;g.loadStage('z4_act1',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(0);g.paused=true;g.stageTime=15;
             const data=ScarSpriteModelData,c=g.ctx;window.__perfPages=data.textures;data.textures=null;
@@ -42,10 +64,6 @@ async function main(){
         const paged=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<5;i++)g.render();const values=[];for(let i=0;i<120;i++){const t=performance.now();g.render();values.push(performance.now()-t);}return values;});
         report.pagedAtlas=summary(paged);report.improvement=report.legacyFullAtlas.medianMs/Math.max(.01,report.pagedAtlas.medianMs);
         if(report.legacyFullAtlas.medianMs>32)assert(report.improvement>3,'large-atlas GPU stalls must be substantially reduced');
-        // Drain the synthetic back-to-back draw workload before timing normal RAF.
-        const raf=await page.evaluate(async()=>{for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);const gaps=[];let last=await new Promise(requestAnimationFrame);for(let i=0;i<120;i++){const at=await new Promise(requestAnimationFrame);gaps.push(at-last);last=at;}return gaps;});
-        report.frameIntervals=summary(raf);report.frameIntervals.over50ms=raf.filter(t=>t>50).length;
-        assert(report.frameIntervals.over50ms<12,'steady frame scheduling must not repeatedly stall for 50ms');
         await page.locator('#game').screenshot({path:path.join(out,'supplied-flames.png')});
         assert.deepStrictEqual(report.errors,[]);report.passed=true;
     }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2)+'\n');}
