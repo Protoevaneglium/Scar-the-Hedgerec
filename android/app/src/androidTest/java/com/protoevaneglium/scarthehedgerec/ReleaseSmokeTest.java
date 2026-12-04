@@ -284,6 +284,48 @@ public final class ReleaseSmokeTest {
         capture("v"+BuildConfig.VERSION_NAME+"-android-cinder.png");
         Log.i("ScarQA", "Cinder City fire warning, shield damage, reset and native completion passed");
     }
+    private void checkPrismGaleAndRoute() throws Exception {
+        Log.i("ScarQA", "Testing Prism Gale native touch chase, capture and checkpoint recovery");
+        js("window.sonicGame.loadStage('z4_act2',{skipTitleCard:true,skipFade:true});true");
+        assertEquals("\"native\"",js("window.sonicGame.terrain.levelDef.spritePresentation"));
+        float[] right=button("[data-key=right]"),jump=button("[data-key=jump]");
+        long runDown=SystemClock.uptimeMillis(),jumpUntil=0;boolean jumping=false;
+        pairEvent(runDown,MotionEvent.ACTION_DOWN,right,jump,1);
+        JSONObject route=null;long deadline=SystemClock.uptimeMillis()+180000,nextLog=0;
+        try {
+            until("window.sonicGame.input.right");
+            do {
+                route=object("(()=>{let g=window.sonicGame,p=g.player,t=g.terrain,s=t.z4a2.chase;let danger=t.fireZones.some(z=>z.x0-p.x<100&&z.x1>p.x-10)||t.spikeClusters.some(z=>z.x>p.x-15&&z.x-p.x<110&&Math.abs(z.y-p.y)<80)||(s?.projectiles||[]).some(d=>d.age>=-10&&!d.hit&&d.kind!=='sign'&&d.x>p.x-15&&d.x-p.x<130)||t.enemies.some(e=>e.alive&&Math.abs(e.y-p.y)<65&&e.x>p.x-15&&e.x-p.x<105);return{x:p.x,y:p.y,lives:p.lives,paused:g.paused,jump:p.grounded&&danger,done:!!(t.goalPost.spinning||t.goalPost.cleared)};})()");
+                long now=SystemClock.uptimeMillis();
+                if(now>=nextLog){Log.i("ScarQA","Prism Gale touch route: "+route);nextLog=now+10000;}
+                if(route.getBoolean("done"))break;
+                assertFalse("Prism Gale route must remain unpaused",route.getBoolean("paused"));
+                if(jumping&&now>=jumpUntil){pairEvent(runDown,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);jumping=false;}
+                else if(!jumping&&route.getBoolean("jump")){pairEvent(runDown,MotionEvent.ACTION_POINTER_DOWN|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);jumping=true;jumpUntil=now+300;}
+                SystemClock.sleep(25);
+            }while(SystemClock.uptimeMillis()<deadline);
+            assertTrue("Prism Gale native chase must finish: "+route,route!=null&&route.getBoolean("done"));
+            assertTrue("Prism Gale must finish with lives remaining",route.getInt("lives")>0);
+        }finally{
+            if(jumping)pairEvent(runDown,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);
+            pairEvent(runDown,MotionEvent.ACTION_UP,right,jump,1);
+        }
+        capture("v"+BuildConfig.VERSION_NAME+"-android-prism.png");
+        js("window.sonicGame.loadStage('z4_act2',{skipTitleCard:true,skipFade:true});window.sonicGame.gotoCheckpoint(1);true");
+        tap(button("#btn-pause"));until("window.sonicGame.paused");
+        String clock=js("window.sonicGame.terrain.z4a2.chase.clock");SystemClock.sleep(300);
+        assertEquals("Pause freezes the tornado",clock,js("window.sonicGame.terrain.z4a2.chase.clock"));
+        tap(button("#btn-resume"));until("!window.sonicGame.paused");
+        int lives=Integer.parseInt(js("window.sonicGame.player.lives"));
+        js("(()=>{let g=window.sonicGame,p=g.player,s=g.terrain.z4a2.chase;s.x=p.x-25;s.grace=0;p.shield=true;p.rings=50;p.invincTimer=2000;p.invulnTimer=2000;return true;})()");
+        until("window.sonicGame.terrain.z4a2.chase.caught");
+        capture("v"+BuildConfig.VERSION_NAME+"-android-prism-lift.png");
+        until("window.sonicGame.player.state===SonicEngine.STATE.DYING");
+        assertEquals("\"FIRE TORNADO\"",js("window.sonicGame.player.deathReason"));
+        until("window.sonicGame.player.state!==SonicEngine.STATE.DYING && !window.sonicGame.terrain.z4a2.chase.caught && window.sonicGame.terrain.z4a2.chase.grace>0");
+        assertEquals(lives-1,Integer.parseInt(js("window.sonicGame.player.lives")));
+        Log.i("ScarQA", "Prism Gale native completion, frozen chase, fatal crown and safe retry passed");
+    }
     private void capture(String name) throws Exception {
         CountDownLatch drawn = new CountDownLatch(1);
         onMain(activity -> {
@@ -359,11 +401,12 @@ public final class ReleaseSmokeTest {
             checkNativeController();
 
             JSONArray stages = new JSONArray((String)new JSONTokener(js("JSON.stringify(window.sonicGame.getCampaignStages())")).nextValue());
-            assertEquals(10, stages.length());
+            assertEquals(11, stages.length());
             assertEquals("z3_act1", stages.getString(6));
             assertEquals("z3_act2", stages.getString(7));
             assertEquals("z3_act3", stages.getString(8));
             assertEquals("z4_act1", stages.getString(9));
+            assertEquals("z4_act2", stages.getString(10));
             for (int i=0;i<stages.length();i++) {
                 String stage = stages.getString(i);
                 Log.i("ScarQA", "Rendering checkpoints and lifecycle test: " + stage);
@@ -410,6 +453,7 @@ public final class ReleaseSmokeTest {
                 if(stage.equals("z3_act2"))checkNeonPartyAndWater();
                 if(stage.equals("z3_act3"))checkPhantomRosey();
                 if(stage.equals("z4_act1"))checkCinderFireAndRoute();
+                if(stage.equals("z4_act2"))checkPrismGaleAndRoute();
             }
             for (int i=0;i<8;i++) backgroundAndResume();
             Log.i("ScarQA", "Rapid lifecycle churn complete; checking Rosie assist");
