@@ -27,21 +27,34 @@ async function main(){
                 g.render();},view);
             // Let lazy page images decode; keep cold loading out of steady-frame measurements.
             await page.waitForTimeout(100);
-            const times=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<3;i++)g.render();const values=[];for(let i=0;i<24;i++){g.terrain.clock++;const at=performance.now();g.render();values.push(performance.now()-at);}return values;});
+            const times=await page.evaluate(async()=>{
+                const g=sonicGame,render=g.render,values=[];
+                // One render per display callback. An unpaced burst measures
+                // queue backpressure from submitting hundreds of FPS, not the
+                // 60/120 Hz workload. Suppress the normal paused-loop render
+                // while this sampler owns drawing, then restore it reliably.
+                g.render=()=>{};
+                try{for(let i=0;i<48;i++){
+                    await new Promise(requestAnimationFrame);g.terrain.clock++;
+                    const at=performance.now();render.call(g);
+                    if(i>=12)values.push(performance.now()-at);
+                }return values;}finally{g.render=render;}
+            });
             const result={...view,...summary(times)};report.views.push(result);
             assert(result.medianMs<1000/120,`${view.stage}/${view.cp}: median exceeds the 120 FPS submission budget: ${result.medianMs}ms`);
             assert(result.p95Ms<1000/60,`${view.stage}/${view.cp}: p95 exceeds the 60 FPS submission budget: ${result.p95Ms}ms`);
         }
         report.activeChase=[];
         for(const hz of [60,120]){
-            const result=await page.evaluate(hz=>{
+            const result=await page.evaluate(async hz=>{
                 const g=sonicGame;g.loadStage('z4_act2',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(1);g.paused=true;
                 g.terrain.z4a2.chase.grace=0;g.terrain.z4a2.chase.x=g.player.x-340;
-                const times=[],dt=1/hz;
-                for(let i=0;i<hz*3;i++){
-                    const at=performance.now();g.player.update({right:true},dt);g.updateCamera(dt);g.render();
+                const times=[],dt=1/hz,render=g.render;g.render=()=>{};
+                try{for(let i=0;i<hz*3;i++){
+                    await new Promise(requestAnimationFrame);
+                    const at=performance.now();g.player.update({right:true},dt);g.updateCamera(dt);render.call(g);
                     if(i>=hz)times.push(performance.now()-at);
-                }
+                }}finally{g.render=render;}
                 return{times,x:g.player.x,clock:g.terrain.z4a2.chase.clock};
             },hz);
             const sample={hz,...summary(result.times),x:result.x,clock:result.clock};report.activeChase.push(sample);

@@ -2063,9 +2063,10 @@ class Game {
             this._skyBuffer = document.createElement('canvas');
             this._skyBuffer.width = lowW;
             this._skyBuffer.height = lowH;
-            // This buffer is only drawn, never read back. Keep it GPU-backed
-            // instead of requesting a CPU surface and uploading every frame.
-            this._skyCtx = this._skyBuffer.getContext('2d', { alpha: false });
+            // This tiny legacy buffer applies a CPU palette filter below.
+            // Keep its readback on the CPU, avoiding a GPU synchronization on
+            // every display refresh. The full-size output remains GPU-backed.
+            this._skyCtx = this._skyBuffer.getContext('2d', { alpha: false, willReadFrequently: true });
         }
         const ctx = this._skyCtx;
         const era = this.terrain.timeEra || 'good_future';
@@ -2426,26 +2427,7 @@ class Game {
         // 7. SEGA GENESIS / 32X VDP FILTER (SKY BACKGROUND ONLY — DOES NOT AFFECT MAP)
         // Ordered 2x2 Bayer dithering + Sega VDP hardware DAC color quantization on the 320x180 sky buffer
         const img = ctx.getImageData(0, 0, lowW, lowH);
-        const data = img.data;
-        const bayer2x2 = [-9, 3, 9, -3];
-        for (let py = 0; py < lowH; py++) {
-            const rowOff = py * lowW * 4;
-            const byOff = (py & 1) << 1;
-            for (let px = 0; px < lowW; px++) {
-                const idx = rowOff + (px << 2);
-                const dither = bayer2x2[byOff + (px & 1)];
-                // Quantize RGB to discrete Sega Genesis / 32X VDP DAC steps with ordered dither
-                let r = data[idx] + dither;
-                let g = data[idx + 1] + dither;
-                let b = data[idx + 2] + dither;
-                r = r < 0 ? 0 : r > 255 ? 255 : (r & 0xE0) | ((r & 0xE0) >> 3);
-                g = g < 0 ? 0 : g > 255 ? 255 : (g & 0xE0) | ((g & 0xE0) >> 3);
-                b = b < 0 ? 0 : b > 255 ? 255 : (b & 0xE0) | ((b & 0xE0) >> 3);
-                data[idx] = r;
-                data[idx + 1] = g;
-                data[idx + 2] = b;
-            }
-        }
+        SonicEngine.quantizeSkyPixels(img.data, lowW, lowH);
         ctx.putImageData(img, 0, 0);
 
         // Upscale 320x180 sky buffer to 960x540 main canvas using crisp nearest-neighbor pixel blocks

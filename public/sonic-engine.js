@@ -3078,6 +3078,30 @@
         ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
     }
 
+    // Keep this hot pixel loop separate from the large scene renderer so JS
+    // engines can optimize its typed-array accesses. Exact original VDP colors.
+    let skyQuantize;
+    function quantizeSkyPixels(data, width, height) {
+        if (!skyQuantize) {
+            skyQuantize = new Uint8Array(1024);
+            const bayer = [-9, 3, 9, -3];
+            for (let phase = 0; phase < 4; phase++) for (let value = 0; value < 256; value++) {
+                const v = value + bayer[phase];
+                skyQuantize[phase * 256 + value] = v < 0 ? 0 : v > 255 ? 255 : (v & 0xE0) | ((v & 0xE0) >> 3);
+            }
+        }
+        const lut = skyQuantize;
+        for (let y = 0; y < height; y++) {
+            const row = y * width * 4, phaseY = (y & 1) * 512;
+            for (let x = 0; x < width; x++) {
+                const i = row + x * 4, phase = phaseY + (x & 1) * 256;
+                data[i] = lut[phase + data[i]];
+                data[i + 1] = lut[phase + data[i + 1]];
+                data[i + 2] = lut[phase + data[i + 2]];
+            }
+        }
+    }
+
     // Reusable day/dusk/night/dawn cycle for new acts. Takes gameplay time, never wall time.
     function skyColors(palettes, progress, clock, era) {
         const position = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
@@ -3094,7 +3118,7 @@
 
     return {
         PHYS, WATER_PHYS, AIR_FRAMES, HITBOX, STATE, MODE_FRAMES, DEG, TAU, PALMTREE_SPRITES,
-        toDeg, wrapAngle, getQuadrantMode, landingGroundSpeed, normalToAngle, roundRectPath, skyColors,
+        toDeg, wrapAngle, getQuadrantMode, landingGroundSpeed, normalToAngle, roundRectPath, skyColors, quantizeSkyPixels,
         LineSurface, HeightFieldSurface, ArcSurface, PathBuilder, Terrain, Player, FollowCompanion,
     };
 });

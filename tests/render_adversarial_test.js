@@ -4,6 +4,18 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const { createGameHarness } = require('./helpers/game_harness');
+const { quantizeSkyPixels } = require('../public/sonic-engine');
+// Exhaust every byte at every Bayer position, including clamped extremes,
+// while proving the optimized shared filter preserves the original alpha.
+const pixels = new Uint8ClampedArray(512 * 2 * 4), expected = pixels.slice();
+for (let y = 0; y < 2; y++) for (let x = 0; x < 512; x++) {
+    const i = (y * 512 + x) * 4, value = x >> 1, dither = [-9, 3, 9, -3][y * 2 + (x & 1)];
+    const v = value + dither, color = v < 0 ? 0 : v > 255 ? 255 : (v & 0xE0) | ((v & 0xE0) >> 3);
+    for (let channel = 0; channel < 3; channel++) { pixels[i + channel] = value; expected[i + channel] = color; }
+    pixels[i + 3] = expected[i + 3] = value;
+}
+quantizeSkyPixels(pixels, 512, 2);
+assert.deepStrictEqual(pixels, expected, 'optimized VDP palette retains every original channel value');
 const stress = process.argv.includes('--stress');
 let frames = 0, views = 0, state = 0x5ca2026;
 function random() { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return (state >>> 0) / 4294967296; }
