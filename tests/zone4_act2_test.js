@@ -27,7 +27,7 @@ test('flat normal act has layered recovery routes, original music, explicit spec
     assert.strictEqual(wav.toString('ascii', 0, 4), 'RIFF'); assert(wav.length > 1000000);
 });
 test('input-only dodging completes every checkpoint, roof, treasury and bridge recovery at all rates', () => {
-    for (const hz of [30, 60, 144]) for (const route of ['start', 0, 1, 2, 3, 4, 5, 'roof0', 'roof1', 'roof2', 'treasury', 'bridge']) {
+    for (const hz of [30, 60, 120, 144]) for (const route of ['start', 0, 1, 2, 3, 4, 5, 'roof0', 'roof1', 'roof2', 'treasury', 'bridge']) {
         const { t, p } = fixture(); let deaths = 0; p.events.deathStart = () => deaths++;
         if (typeof route === 'number') { t.activeCheckpoint = t.checkpoints[route]; p.respawn(); }
         else if (route === 'bridge') p.place(9240, 0, 400);
@@ -52,7 +52,7 @@ test('input-only dodging completes every checkpoint, roof, treasury and bridge r
     }
 });
 test('ordinary springs reach the three roofs, bridge and optional treasury without changing jump physics', () => {
-    for (const hz of [30, 60, 144]) for (const [spring, target] of [[0, 'roof0'], [1, 'roof1'], [2, 'treasury'], [3, 'bridge'], [4, 'roof2']]) {
+    for (const hz of [30, 60, 120, 144]) for (const [spring, target] of [[0, 'roof0'], [1, 'roof1'], [2, 'treasury'], [3, 'bridge'], [4, 'roof2']]) {
         const { t, p } = fixture(), s = t.springs[spring];
         const dest = target === 'treasury' ? t.z4a2.treasury : target === 'bridge' ? t.z4a2.middle[1] : t.z4a2.roofs[+target.slice(-1)];
         p.place(s.x - 40, 0, s.y); p.gsp = 4;
@@ -60,7 +60,7 @@ test('ordinary springs reach the three roofs, bridge and optional treasury witho
     }
 });
 test('tornado starts after the teaching area, uses world progress, and lower wind can be escaped', () => {
-    for (const hz of [30, 60, 144]) {
+    for (const hz of [30, 60, 120, 144]) {
         const { t, p } = fixture(); run(p, hz, 5); assert(!t.z4a2.chase.active);
         p.place(2100, 0, 560); p.update({}, 1 / hz); const s = t.z4a2.chase;
         assert(s.active && s.grace > 0 && Math.abs(p.x - s.x - 420) < 1);
@@ -73,7 +73,7 @@ test('tornado starts after the teaching area, uses world progress, and lower win
 });
 
 test('stopping lets the actual storm catch and lift Scar on both low and high routes', () => {
-    for (const hz of [30, 60, 144]) for (const [x, y] of [[3800, 660], [6400, 200], [7200, 90]]) {
+    for (const hz of [30, 60, 120, 144]) for (const [x, y] of [[3800, 660], [6400, 200], [7200, 90]]) {
         const { t, p } = fixture(); p.place(x, 0, y);
         p.shield = true; p.invincTimer = 3000;
         assert(run(p, hz, 12, {}, () => t.z4a2.chase.caught), `${hz}/${x}: standing still must be caught`);
@@ -84,7 +84,7 @@ test('stopping lets the actual storm catch and lift Scar on both low and high ro
     }
 });
 test('inner capture lifts through loop collision and kills at its visible crown despite all protections', () => {
-    for (const hz of [30, 60, 144]) {
+    for (const hz of [30, 60, 120, 144]) {
         const { t, p } = fixture(); p.place(10550, 0, 620); p.update({}, 1 / hz);
         const s = t.z4a2.chase; s.grace = 0; s.x = p.x - 25;
         Object.assign(p, { shield: true, rings: 50, invincTimer: 2000, invulnTimer: 2000 });
@@ -100,7 +100,7 @@ test('inner capture lifts through loop collision and kills at its visible crown 
     }
 });
 test('debris has a full warning, damages once, knocks toward the tornado and respects normal protection', () => {
-    for (const hz of [30, 60, 144]) for (const protection of ['shield', 'rings', 'none', 'invincible']) {
+    for (const hz of [30, 60, 120, 144]) for (const protection of ['shield', 'rings', 'none', 'invincible']) {
         const { t, p } = fixture(); p.place(2300, 0, t.z4a2.main.f(2300)); p.update({}, 1 / hz);
         const s = t.z4a2.chase; s.grace = 0; p.update({}, 1 / hz);
         assert.strictEqual(s.projectiles.length, 1); assert(s.projectiles[0].age < -57);

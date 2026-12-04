@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -64,6 +65,26 @@ public final class MainActivity extends Activity {
     }
     public WebView getGameView() { return gameView; }
     ControllerInput getControllerInput() { return controllers; }
+    @SuppressWarnings("deprecation") private void requestGameRefreshRate(boolean active) {
+        Display display = getWindowManager().getDefaultDisplay();
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        float rate = 0;
+        if (active && display != null) {
+            Display.Mode current = display.getMode();
+            Display.Mode[] modes = display.getSupportedModes();
+            float[] rates = new float[modes.length];
+            for (int i = 0; i < modes.length; i++) {
+                if (modes[i].getPhysicalWidth() == current.getPhysicalWidth()
+                        && modes[i].getPhysicalHeight() == current.getPhysicalHeight()) rates[i] = modes[i].getRefreshRate();
+            }
+            rate = RefreshRatePolicy.choose(rates);
+        }
+        // A preference, not a forced mode switch: Android retains thermal,
+        // battery-saver and seamless-switch authority. No resolution changes.
+        if (params.preferredRefreshRate != rate) {
+            params.preferredRefreshRate = rate; getWindow().setAttributes(params);
+        }
+    }
     private void createGame() {
         root.removeAllViews();
         WebView view = new WebView(this); gameView = view;
@@ -150,6 +171,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
+        requestGameRefreshRate(focused && !backgrounded);
         if (focused) hideBars();
         else if (controllers != null) controllers.suspend();
         if (gameView != null) gameView.evaluateJavascript("window.ScarHost && window.ScarHost." + (focused ? "resume()" : "pause()"), null);
@@ -164,6 +186,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         backgrounded = true;
+        requestGameRefreshRate(false);
         if (controllers != null) controllers.suspend();
         final int epoch = ++lifecycleEpoch;
         WebView view = gameView;
@@ -174,7 +197,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         backgrounded = false; lifecycleEpoch++;
-        super.onResume(); hideBars();
+        super.onResume(); hideBars(); requestGameRefreshRate(true);
         if (gameView != null) { gameView.resumeTimers(); gameView.onResume(); gameView.evaluateJavascript("window.ScarHost && window.ScarHost.resume()", null); }
     }
     @Override @SuppressWarnings("deprecation") public void onBackPressed() {

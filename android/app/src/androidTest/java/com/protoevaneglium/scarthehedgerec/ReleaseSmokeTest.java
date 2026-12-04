@@ -34,6 +34,14 @@ import static org.junit.Assert.*;
 /** Exercises the signed release APK's real WebView, native touch, media and lifecycle. */
 @RunWith(AndroidJUnit4.class)
 public final class ReleaseSmokeTest {
+    @Test public void refreshRateSelectionRespectsDisplayCapabilities() {
+        assertEquals(120f, RefreshRatePolicy.choose(new float[]{60, 90, 120, 144}), .01f);
+        assertEquals(90f, RefreshRatePolicy.choose(new float[]{60, 90}), .01f);
+        assertEquals(59.94f, RefreshRatePolicy.choose(new float[]{59.94f}), .01f);
+        assertEquals(119.88f, RefreshRatePolicy.choose(new float[]{60, 119.88f}), .01f);
+        assertEquals(60f, RefreshRatePolicy.choose(new float[]{144, 60}), .01f);
+        assertEquals(0f, RefreshRatePolicy.choose(new float[]{Float.NaN, Float.POSITIVE_INFINITY, -1, 0}), .01f);
+    }
     private ActivityScenario<MainActivity> scenario;
     private final Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
     private final AtomicReference<MainActivity> current = new AtomicReference<>();

@@ -64,7 +64,7 @@ test('every campaign act has the foundation, explicit enemy species and a matchi
 });
 
 test('run, variable jump, spin dash, peel-out and drop dash follow the same rules in every act', () => {
-    for (const stage of campaign) for (const hz of [30, 60, 144]) {
+    for (const stage of campaign) for (const hz of [30, 60, 120, 144]) {
         const { terrain, player } = fixture(stage);
         isolate(terrain);
         for (let n = 0; n < hz / 2; n++) player.update({ right: true }, 1 / hz);

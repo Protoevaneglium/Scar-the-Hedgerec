@@ -944,7 +944,9 @@ const ANIMAL_ROWS = Object.freeze(Object.fromEntries([
 class Game {
     constructor() {
         this.canvas = document.getElementById('game');
-        this.ctx = this.canvas.getContext('2d');
+        // Every scene paints the full background. An opaque target avoids an
+        // unnecessary alpha-compositing pass, especially on mobile GPUs.
+        this.ctx = this.canvas.getContext('2d', { alpha: false });
         this.W = 960; this.H = 540;
         this.canvas.width = this.W; this.canvas.height = this.H;
         this.resize();
@@ -1424,12 +1426,12 @@ class Game {
         const connected = !!this.input?.gamepadConnected;
         const status = document.getElementById('gamepad-status');
         if (status) {
-            status.hidden = !connected;
+            if (status.hidden !== !connected) status.hidden = !connected;
             const label = this.input?.gamepadActive ? 'Controller ready' : 'Release controller controls';
             if (status.textContent !== label) status.textContent = label;
         }
         const pause = document.getElementById('pause-panel');
-        if (pause) pause.hidden = !this.paused;
+        if (pause && pause.hidden !== !this.paused) pause.hidden = !this.paused;
         const button = document.getElementById('btn-pause');
         if (button) {
             const label = this.paused ? 'Resume (P)' : 'Pause (P)';
@@ -1522,12 +1524,14 @@ class Game {
         const open = !!view?.open;
         const panel = document.getElementById('rosie-dialogue');
         const talk = document.getElementById('btn-talk');
-        if (talk) talk.hidden = this.paused || open || (!this.canTalkToRosie() && !this.canCallRosie());
+        const hideTalk = this.paused || open || (!this.canTalkToRosie() && !this.canCallRosie());
+        if (talk && talk.hidden !== hideTalk) talk.hidden = hideTalk;
         if (!panel) return;
         const choiceKey = open ? `${view.session}:${view.revision}` : 'closed';
         if (this.dialogueChoiceKey !== choiceKey) { this.dialogueChoiceKey = choiceKey; this.dialogueSelection = 0; }
         const justOpened = panel.hidden && open && !this.paused;
-        panel.hidden = !open || this.paused;
+        const hidePanel = !open || this.paused;
+        if (panel.hidden !== hidePanel) panel.hidden = hidePanel;
         const key = open ? `${choiceKey}:${view.text}:${this.dialogueSelection}:${!!this.paused}` : 'closed';
         if (this.dialogueUIRevision === key) return;
         this.dialogueUIRevision = key;
@@ -2059,7 +2063,9 @@ class Game {
             this._skyBuffer = document.createElement('canvas');
             this._skyBuffer.width = lowW;
             this._skyBuffer.height = lowH;
-            this._skyCtx = this._skyBuffer.getContext('2d', { willReadFrequently: true });
+            // This buffer is only drawn, never read back. Keep it GPU-backed
+            // instead of requesting a CPU surface and uploading every frame.
+            this._skyCtx = this._skyBuffer.getContext('2d', { alpha: false });
         }
         const ctx = this._skyCtx;
         const era = this.terrain.timeEra || 'good_future';
@@ -3736,10 +3742,13 @@ class Game {
     drawSonicCDHUD(ctx) {
         const swap = document.getElementById('btn-swap');
         if (swap) {
-            swap.hidden = !this.player.companion;
-            swap.disabled = this.paused || !!this.titleCard || !!this.actClear || this.player.gameOver || this.player.state === STATE.DYING
+            const hidden = !this.player.companion;
+            const disabled = this.paused || !!this.titleCard || !!this.actClear || this.player.gameOver || this.player.state === STATE.DYING
                 || !!this.terrain.goalPost?.spinning || !!this.terrain.goalPost?.cleared;
-            swap.textContent = this.player.character === 'rosie' ? 'Play Scar · E' : 'Play Rosey · E';
+            const label = this.player.character === 'rosie' ? 'Play Scar · E' : 'Play Rosey · E';
+            if (swap.hidden !== hidden) swap.hidden = hidden;
+            if (swap.disabled !== disabled) swap.disabled = disabled;
+            if (swap.textContent !== label) swap.textContent = label;
         }
         this.ui.drawHUD(ctx);
     }

@@ -87,6 +87,23 @@
         }
     }
     function tornado(c, s) {
+        const data = cache(c), tick = Math.floor(s.clock / 2);
+        if (!root.document?.createElement) { paintTornado(c, s); return; }
+        if (!data.fire) {
+            const canvas = root.document.createElement('canvas'); canvas.width = 512; canvas.height = 1024;
+            data.fire = { canvas, ctx: canvas.getContext('2d'), tick: -1, height: 0 };
+        }
+        const fire = data.fire;
+        // Classic 30 Hz flame animation; world motion/camera still render at
+        // every display refresh. One reusable 2 MiB texture, no frame atlas.
+        if (fire.tick !== tick || fire.height !== s.height) {
+            fire.ctx.clearRect(0, 0, 512, 1024);
+            paintTornado(fire.ctx, { x: 256, base: s.height + 90, height: s.height, clock: tick * 2 });
+            fire.tick = tick; fire.height = s.height;
+        }
+        c.drawImage(fire.canvas, Math.round(s.x) - 256, Math.round(s.base) - s.height - 90);
+    }
+    function paintTornado(c, s) {
         const clock = s.clock, height = s.height;
         c.save(); c.translate(Math.round(s.x), Math.round(s.base));
         // An unbroken incandescent core, ragged flame edges and winding hot

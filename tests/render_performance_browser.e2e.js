@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');
 const {chromium}=require('playwright'),{startServer}=require('../server');
 const out=path.resolve('output/qa/render-performance');fs.mkdirSync(out,{recursive:true});
-const report={passed:false,errors:[],views:[],limitations:['Recorded Chromium/GPU host only; canvas submission and RAF timings do not certify every physical device.']};
+const report={passed:false,errors:[],views:[],targetBudgetsMs:{fps60:1000/60,fps120:1000/120},limitations:['Recorded Chromium/GPU host only; canvas submission and RAF timings do not certify every physical device or a physical 120 Hz display.']};
 const summary=values=>{const v=[...values].sort((a,b)=>a-b);return{samples:v.length,medianMs:v[Math.floor(v.length*.5)],p95Ms:v[Math.min(v.length-1,Math.floor(v.length*.95))],maxMs:v[v.length-1]};};
 async function main(){
     const server=startServer({port:0,host:'127.0.0.1',nativeOnly:true,open:false,log:()=>{}});await new Promise(r=>server.once('listening',r));
@@ -29,9 +29,33 @@ async function main(){
             await page.waitForTimeout(100);
             const times=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<3;i++)g.render();const values=[];for(let i=0;i<24;i++){g.terrain.clock++;const at=performance.now();g.render();values.push(performance.now()-at);}return values;});
             const result={...view,...summary(times)};report.views.push(result);
-            assert(result.medianMs<32,`${view.stage}/${view.cp}: sustained renderer stalls: ${result.medianMs}ms`);
-            assert(result.p95Ms<32,`${view.stage}/${view.cp}: repeated renderer stalls: ${result.p95Ms}ms p95`);
+            assert(result.medianMs<1000/120,`${view.stage}/${view.cp}: median exceeds the 120 FPS submission budget: ${result.medianMs}ms`);
+            assert(result.p95Ms<1000/60,`${view.stage}/${view.cp}: p95 exceeds the 60 FPS submission budget: ${result.p95Ms}ms`);
         }
+        report.activeChase=[];
+        for(const hz of [60,120]){
+            const result=await page.evaluate(hz=>{
+                const g=sonicGame;g.loadStage('z4_act2',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(1);g.paused=true;
+                g.terrain.z4a2.chase.grace=0;g.terrain.z4a2.chase.x=g.player.x-340;
+                const times=[],dt=1/hz;
+                for(let i=0;i<hz*3;i++){
+                    const at=performance.now();g.player.update({right:true},dt);g.updateCamera(dt);g.render();
+                    if(i>=hz)times.push(performance.now()-at);
+                }
+                return{times,x:g.player.x,clock:g.terrain.z4a2.chase.clock};
+            },hz);
+            const sample={hz,...summary(result.times),x:result.x,clock:result.clock};report.activeChase.push(sample);
+            assert(sample.medianMs<1000/120,'active chase update/render has headroom for 120 Hz');
+            assert(sample.p95Ms<1000/60,'active chase update/render stays within 60 Hz tail budget');
+        }
+        // Repeated rendering must not rewrite unchanged DOM controls each frame.
+        report.idleControlMutations=await page.evaluate(async()=>{
+            const g=sonicGame;g.loadStage('z3_act2',{skipTitleCard:true,skipFade:true});g.paused=true;g.render();
+            let count=0;const observer=new MutationObserver(records=>{count+=records.length;});
+            for(const id of ['btn-swap','btn-talk','pause-panel','gamepad-status','rosie-dialogue'])observer.observe(document.getElementById(id),{attributes:true,childList:true,subtree:true});
+            for(let i=0;i<120;i++)g.render();await Promise.resolve();observer.disconnect();return count;
+        });
+        assert.strictEqual(report.idleControlMutations,0,'unchanged controls do not trigger DOM mutations at 120 Hz');
         // Measure normal animation before the synthetic atlas stress. A bracketed
         // blank-canvas control detects hosted compositor/RAF throttling separately
         // from game rendering; a healthy host still requires the absolute budget.
