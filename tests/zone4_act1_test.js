@@ -192,7 +192,7 @@ test('Zone 3 capsule/tally enters Zone 4 with carryover and saves its safe check
         const cap = g.terrain.capsule; g.player.x = cap.x; g.player.y = cap.y - 100; g.player.ysp = 4; g.player.state = E.STATE.AIRBORNE;
         for (let i = 0; i < 1300 && g.stageName !== 'z4_act1'; i++) h.frame();
         assert.strictEqual(g.stageName, 'z4_act1'); assert(g.player.score > 12000 && g.player.lives === 5 && g.player.shield && !g.player.rings);
-        assert.strictEqual(g.player.fireExposure.frames, 0); assert.strictEqual(g.getNextCampaignStage(), null);
+        assert.strictEqual(g.player.fireExposure.frames, 0); assert.strictEqual(g.getNextCampaignStage(), 'z4_act2');
         g.gotoCheckpoint(3); h.dispatchWindow('pagehide');
         const fresh = createGameHarness({ search: '?nointro', storage });
         try { assert.strictEqual(fresh.game.stageName, 'z4_act1'); assert.strictEqual(fresh.game.cpIndex, 3); assert.strictEqual(fresh.game.player.fireExposure.frames, 0); }

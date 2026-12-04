@@ -2038,8 +2038,8 @@
                 player.curled = false;
                 player.jumped = false;
                 player.hurtPose = true;
-                player.xsp = dir * 2.5;
-                player.ysp = -4.2;
+                player.xsp = this.levelDef?.hazardKnockback?.x ?? dir * 2.5;
+                player.ysp = this.levelDef?.hazardKnockback?.y ?? -4.2;
                 player.emit('ringLoss', 0);
                 return;
             }
@@ -2064,8 +2064,8 @@
                 player.curled = false;
                 player.jumped = false;
                 player.hurtPose = true;
-                player.xsp = dir * 2.5;
-                player.ysp = -4.2;
+                player.xsp = this.levelDef?.hazardKnockback?.x ?? dir * 2.5;
+                player.ysp = this.levelDef?.hazardKnockback?.y ?? -4.2;
                 player.emit('ringLoss', dropCount);
             } else {
                 if (player.die) player.die('GAME OVER', false);
@@ -2238,6 +2238,7 @@
          */
         die(reason = 'GAME OVER', fromPit = false) {
             if (this.gameOver || this.state === STATE.DYING) return;
+            this.externalMotion = null;
             this.terrain.cancelTimeWarp();
             this.state = STATE.DYING;
             this.uncurl();
@@ -2316,6 +2317,8 @@
 
         /** Drop the player onto the ground at x (standing). Optional targetY probes near a specific tier. */
         place(x, layer = 0, targetY = null) {
+            this.placementSerial = (this.placementSerial || 0) + 1;
+            this.externalMotion = null;
             const probeFrom = targetY != null ? targetY - 60 : this.terrain.probeY;
             const hit = this.terrain.getSurfaceAt(x, probeFrom, layer) || this.terrain.getSurfaceAt(x, this.terrain.probeY, layer);
             this.x = x;
@@ -2363,6 +2366,9 @@
                 if (this.companion) this.companion.reset(this);
                 else this.companion = new FollowCompanion(this);
             } else this.companion = null;
+            if (typeof this.terrain.levelDef?.onPlayerPlaced === 'function') {
+                this.terrain.levelDef.onPlayerPlaced(this.terrain, this);
+            }
         }
 
         resetFireExposure() {
@@ -2417,6 +2423,21 @@
             if (this.boostTrailTimer > 0) this.boostTrailTimer = Math.max(0, this.boostTrailTimer - h);
             if (this.terrain.updateObjects) this.terrain.updateObjects(this, h, { ...inp, jumpPressed, upPressed });
             if (this.state === STATE.DYING) return;
+            // Opt-in scripted environmental transport (e.g. a tornado's inner
+            // funnel). It bypasses scenery collision, not the ordinary movement
+            // constants. Placement/death clear it; the owning level must refresh
+            // it each substep so a stale hook cannot retain control.
+            if (this.externalMotion) {
+                const motion = this.externalMotion; this.externalMotion = null;
+                this.uncurl(); this.state = STATE.AIRBORNE; this.groundSurface = null;
+                this.jumped = false; this.gsp = 0;
+                this.xsp = clamp(Number.isFinite(motion.x) ? motion.x : 0, -PHYS.MAX_SPEED, PHYS.MAX_SPEED);
+                this.ysp = clamp(Number.isFinite(motion.y) ? motion.y : 0, -PHYS.MAX_SPEED, PHYS.MAX_SPEED);
+                this.x += this.xsp * h; this.y += this.ysp * h;
+                this.updateCosmetics(h);
+                if (this.y > this.terrain.deathY) this.die('GAME OVER', true);
+                return;
+            }
             // Winning is latched when the sign starts spinning. Holding a direction
             // must not run Scar past the finite stage while the sign animates.
             if (this.terrain.goalPost && (this.terrain.goalPost.spinning || this.terrain.goalPost.cleared)) {

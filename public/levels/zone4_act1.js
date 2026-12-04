@@ -7,7 +7,7 @@
     const art = (name, ...args) => root.CinderCityArt?.[name]?.(...args);
     E.Terrain.registerLevel('z4_act1', {
         title: 'Cinder City Act 1', zone: 4, zoneName: 'CINDER CITY', act: 1,
-        isBossAct: false, nextStage: null, bgm: 'assets/cinder_city.wav',
+        isBossAct: false, nextStage: 'z4_act2', bgm: 'assets/cinder_city.wav',
         startX: 0, endX: 16000, deathY: 1350, probeY: -600,
         cameraMinY: -340, cameraMaxY: 850,
         spritePresentation: 'volume', changingSkies: true, animalZone: 'slz', animalTypes: ['flicky', 'pocky'],
