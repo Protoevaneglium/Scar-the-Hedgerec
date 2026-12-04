@@ -46,7 +46,8 @@ async function main(){
         const intervals=values=>({...summary(values),over50ms:values.filter(t=>t>50).length});
         report.controlFrameIntervals=intervals(pacing.control);report.frameIntervals=intervals(pacing.game);
         const control=report.controlFrameIntervals,game=report.frameIntervals;
-        if(control.over50ms<12){
+        report.hostSchedulesAt60Hz=control.medianMs<20&&control.p95Ms<32&&control.over50ms<12;
+        if(report.hostSchedulesAt60Hz){
             assert(game.over50ms<12,'steady frame scheduling must not repeatedly stall for 50ms on a healthy host');
         }else{
             assert(game.over50ms<=control.over50ms+12,'game must not add repeated long frames beyond the blank-canvas host control');
