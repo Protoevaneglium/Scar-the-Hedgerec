@@ -291,21 +291,26 @@ public final class ReleaseSmokeTest {
         float[] right=button("[data-key=right]"),jump=button("[data-key=jump]");
         long runDown=SystemClock.uptimeMillis(),jumpUntil=0;boolean jumping=false;
         pairEvent(runDown,MotionEvent.ACTION_DOWN,right,jump,1);
-        JSONObject route=null;long deadline=SystemClock.uptimeMillis()+180000,nextLog=0;
+        JSONObject route=null;int pursuitSamples=0,visibleSamples=0;long deadline=SystemClock.uptimeMillis()+180000,nextLog=0;
         try {
             until("window.sonicGame.input.right");
             do {
-                route=object("(()=>{let g=window.sonicGame,p=g.player,t=g.terrain,s=t.z4a2.chase;let danger=t.fireZones.some(z=>z.x0-p.x<100&&z.x1>p.x-10)||t.spikeClusters.some(z=>z.x>p.x-15&&z.x-p.x<110&&Math.abs(z.y-p.y)<80)||(s?.projectiles||[]).some(d=>d.age>=-10&&!d.hit&&d.kind!=='sign'&&d.x>p.x-15&&d.x-p.x<130)||t.enemies.some(e=>e.alive&&Math.abs(e.y-p.y)<65&&e.x>p.x-15&&e.x-p.x<105);return{x:p.x,y:p.y,lives:p.lives,paused:g.paused,jump:p.grounded&&danger,done:!!(t.goalPost.spinning||t.goalPost.cleared)};})()");
+                route=object("(()=>{let g=window.sonicGame,p=g.player,t=g.terrain,s=t.z4a2.chase;let danger=t.fireZones.some(z=>z.x0-p.x<100&&z.x1>p.x-10)||t.spikeClusters.some(z=>z.x>p.x-15&&z.x-p.x<110&&Math.abs(z.y-p.y)<80)||(s?.projectiles||[]).some(d=>d.age>=-10&&!d.hit&&d.kind!=='sign'&&d.x>p.x-15&&d.x-p.x<130)||t.enemies.some(e=>e.alive&&Math.abs(e.y-p.y)<65&&e.x>p.x-15&&e.x-p.x<105);return{x:p.x,y:p.y,lives:p.lives,paused:g.paused,jump:p.grounded&&danger,chasing:!!(s?.active&&!s.grace&&!s.escaped&&!s.caught&&p.state!==SonicEngine.STATE.DYING),gap:s?p.x-s.x:0,visible:!!(s&&s.x+180>g.camX&&s.base-s.height<g.camY),done:!!(t.goalPost.spinning||t.goalPost.cleared)};})()");
                 long now=SystemClock.uptimeMillis();
                 if(now>=nextLog){Log.i("ScarQA","Prism Gale touch route: "+route);nextLog=now+10000;}
                 if(route.getBoolean("done"))break;
                 assertFalse("Prism Gale route must remain unpaused",route.getBoolean("paused"));
+                if(route.getBoolean("chasing")){
+                    pursuitSamples++;if(route.getBoolean("visible"))visibleSamples++;
+                    assertTrue("Storm keeps up through boosters",route.getDouble("gap")<600);
+                }
                 if(jumping&&now>=jumpUntil){pairEvent(runDown,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);jumping=false;}
                 else if(!jumping&&route.getBoolean("jump")){pairEvent(runDown,MotionEvent.ACTION_POINTER_DOWN|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);jumping=true;jumpUntil=now+300;}
                 SystemClock.sleep(25);
             }while(SystemClock.uptimeMillis()<deadline);
             assertTrue("Prism Gale native chase must finish: "+route,route!=null&&route.getBoolean("done"));
             assertTrue("Prism Gale must finish with lives remaining",route.getInt("lives")>0);
+            assertTrue("Actual full-height storm remains on screen during pursuit",pursuitSamples>100 && visibleSamples>(pursuitSamples*.85));
         }finally{
             if(jumping)pairEvent(runDown,MotionEvent.ACTION_POINTER_UP|(1<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),right,jump,2);
             pairEvent(runDown,MotionEvent.ACTION_UP,right,jump,1);

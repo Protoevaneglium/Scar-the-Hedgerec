@@ -35,11 +35,21 @@ async function main() {
         // only inspect hazards and never reposition the character.
         await page.keyboard.down('ArrowRight');
         const started = Date.now(); let jumpUntil = 0, jumping = false, finished = false;
+        const chaseShots = new Set(); let pursuitSamples = 0, visibleSamples = 0, maxGap = 0;
         while (Date.now() - started < 115000) {
             const state = await page.evaluate(() => {
-                const g = sonicGame; return { clear: !!(g.terrain.goalPost.spinning || g.terrain.goalPost.cleared), jump: prismDodge(g.player).jumpPressed };
+                const g = sonicGame, p = g.player, s = g.terrain.z4a2.chase;
+                return { clear: !!(g.terrain.goalPost.spinning || g.terrain.goalPost.cleared), jump: prismDodge(p).jumpPressed,
+                    x: p.x, chase: s?.active && !s.grace && !s.escaped && !s.caught && p.state !== SonicEngine.STATE.DYING,
+                    gap: s ? p.x - s.x : 0, visible: s && s.x + 180 > g.camX && s.base - s.height < g.camY };
             });
             if (state.clear) { finished = true; break; }
+            if (state.chase) {
+                pursuitSamples++; if (state.visible) visibleSamples++; maxGap = Math.max(maxGap, state.gap);
+                for (const x of [3200, 6400, 12000]) if (state.x >= x && !chaseShots.has(x)) {
+                    chaseShots.add(x); await shot('live-pursuit-' + x);
+                }
+            }
             if (jumping && Date.now() > jumpUntil) { await page.keyboard.up('Space'); jumping = false; }
             else if (!jumping && state.jump) { await page.keyboard.down('Space'); jumping = true; jumpUntil = Date.now() + 300; }
             await page.waitForTimeout(20);
@@ -47,6 +57,9 @@ async function main() {
         await page.keyboard.up('ArrowRight'); await page.keyboard.up('Space');
         assert(finished, 'native keyboard route reaches signpost');
         report.keyboard = await page.evaluate(() => ({ deaths: prismDeaths, lives: sonicGame.player.lives, seconds: sonicGame.stageTime }));
+        report.pursuit = { samples: pursuitSamples, visibleSamples, maxGap };
+        assert(pursuitSamples > 100 && visibleSamples / pursuitSamples > .85, 'the real full-height storm stays visible during pursuit');
+        assert(maxGap < 600, 'boosters cannot leave the storm thousands of pixels behind');
         assert(report.keyboard.lives > 0); report.checks.push('native keyboard running and jumping completes the full chase');
         await shot('act-clear');
         await page.addStyleTag({ content: '#pause-panel { display:none!important; }' });

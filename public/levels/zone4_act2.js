@@ -11,7 +11,7 @@
         { name: 'Cyclone Boulevard', x: 11500 }, { name: 'Clear Sky Spillway', x: 15500 },
     ];
     function resetChase(t, p) {
-        t.z4a2.chase = { serial: p.placementSerial, x: p.x - 640, base: t.z4a2.main.f(p.x),
+        t.z4a2.chase = { serial: p.placementSerial, x: p.x - 420, base: t.z4a2.main.f(p.x), height: 900, speed: 0,
             active: p.x >= 1900, grace: 150, clock: 0, caught: false, escaped: false,
             projectiles: [], launched: new Set(), warningTick: -1 };
         return t.z4a2.chase;
@@ -22,24 +22,34 @@
         if (!s || s.serial !== p.placementSerial) s = resetChase(t, p);
         if (p.gameOver || p.state === E.STATE.DYING || t.goalPost?.spinning || t.goalPost?.cleared) return;
         s.clock += h;
-        if (!s.active && p.x >= 1900) { s.active = true; s.x = p.x - 640; s.grace = 100; }
+        if (!s.active && p.x >= 1900) { s.active = true; s.x = p.x - 420; s.grace = 100; }
         if (p.x >= 16680) { s.escaped = true; s.caught = false; s.projectiles.length = 0; }
         if (!s.active || s.escaped) return;
         s.grace = Math.max(0, s.grace - h);
-        if (!s.grace) s.x += (p.x >= 11500 ? 5.55 : p.x >= 5000 && p.x < 11500 ? 4.65 : 5.15) * h;
-        s.base = z.main.f(Math.max(0, Math.min(18000, s.x)));
-        const dx = p.x - s.x, crown = s.base - 510;
+        if (!s.caught) {
+            // Track actual forward travel, including boosters and slopes. A
+            // continuous catch-up speed keeps the SAME world-space storm in
+            // pursuit, without teleporting it to the camera or capping the gap.
+            const forward = Math.max(0, p.grounded ? p.gsp * Math.cos(p.angle) : p.xsp);
+            const gap = p.x - s.x, target = s.grace ? 420 : 340;
+            const desired = Math.min(18, Math.max(s.grace ? 0 : 1.2, forward + (gap - target) * .025));
+            s.speed += Math.max(-.8 * h, Math.min(.2 * h, desired - s.speed));
+            const step = s.speed * h;
+            s.x += s.grace ? Math.max(0, Math.min(step, gap - 420)) : step;
+            s.base = z.main.f(Math.max(0, Math.min(18000, s.x)));
+        }
+        const dx = p.x - s.x, crown = s.base - s.height;
         // Outer wind can be escaped with ordinary rightward air acceleration.
         // The inner funnel commits to a visible ascent; only its crown is fatal.
-        if (!s.caught && dx < 78 && dx > -78 && p.y < s.base + 60 && p.y > crown) {
+        if (!s.grace && !s.caught && dx < 78 && dx > -78 && p.y < s.base + 60 && p.y > crown) {
             s.caught = true; p.uncurl(); p.groundSurface = null;
             p.dropDashCharging = p.dropDashReady = false; p.springTwirl = false;
         }
         if (s.caught) {
             p.state = E.STATE.AIRBORNE; p.curled = false; p.jumped = false;
-            p.externalMotion = { x: Math.max(-7, Math.min(7, (s.x - p.x) * .08)), y: -5.8 };
+            p.externalMotion = { x: Math.max(-7, Math.min(7, (s.x - p.x) * .08)), y: -8.5 };
             if (p.y - p.radii.height <= crown) p.die('FIRE TORNADO');
-        } else if (dx >= 78 && dx < 220 && p.y > crown && p.y < s.base + 30) {
+        } else if (!s.grace && dx >= 78 && dx < 220 && p.y > crown && p.y < s.base + 30) {
             p.uncurl(); p.state = E.STATE.AIRBORNE; p.groundSurface = null;
             // Lift clears the normal apex-drag band, leaving enough of the
             // shared air acceleration to fight the horizontal wind.

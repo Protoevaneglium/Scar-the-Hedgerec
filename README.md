@@ -4,7 +4,9 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.10](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.10/scar-the-hedgerec-v0.0.10.apk)** — all eleven acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.11](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.11/scar-the-hedgerec-v0.0.11.apk)** — all eleven acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**v0.0.11 — Fire tornado correction:** The storm now follows Scar through normal running and boosters, towers above the upper roads, and renders as a continuous column of animated orange/yellow fire with a bright core, flame tongues and rising embers. The small fixed background duplicate is removed. Stopping or being knocked back lets the real storm close in; checkpoint grace and recoverable outer wind remain.
 
 **v0.0.10 — Prism Gale:** Zone 4 Act 2 adds a pursuing fire tornado, warned fireballs and flying debris, backward damage knockback, escapable outer wind and fatal capture at the tornado's crown. Flat Genesis-style sprites accompany a bright waterfront with turquoise waterways, white garden towers, rainbow glass and Frutiger Aero details. Three upper routes, a lower recovery promenade, six checkpoints and an optional aquarium treasury lead to the water-curtain escape and signpost. Includes original music and the Act 1 transition. Play at `/?stage=z4_act2&nointro` or continue from Cinder City Act 1.
 

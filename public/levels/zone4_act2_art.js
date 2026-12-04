@@ -86,30 +86,63 @@
             }
         }
     }
-    function tornado(c, s, clock, scale = 1, atX = s.x, atY = s.base) {
-        c.save(); c.translate(Math.round(atX), Math.round(atY)); c.scale(scale, scale);
-        // Rectangular strips create a stepped Genesis spiral silhouette.
-        for (let y = -510; y < 4; y += 8) {
-            const progress = -y / 510, width = 78 + progress * 76;
-            const sway = Math.round(Math.sin(y / 63 + clock / 28) * (10 + progress * 14) / 4) * 4;
-            rect(c, '#4b285e', -width + sway - 16, y, width * 2 + 32, 8);
-            const band = mod(Math.floor(y / 16 + clock / 4), 7);
-            rect(c, ['#8c295b', '#c73a4c', '#f26035', '#ff9d3e', '#ffe27a', '#e84b39', '#ac3155'][band], -width + sway, y, width * 2, 8);
-            const stripe = Math.sin(y / 34 - clock / 10) * width * .75;
-            rect(c, '#fff2a6', stripe + sway - 10, y, 14 + progress * 10, 4);
+    function tornado(c, s) {
+        const clock = s.clock, height = s.height;
+        c.save(); c.translate(Math.round(s.x), Math.round(s.base));
+        // An unbroken incandescent core, ragged flame edges and winding hot
+        // ribbons read as fire, rather than horizontal stripes or solid rings.
+        for (let y = -height; y < 0; y += 8) {
+            const rise = -y / height, width = 68 + rise * 112;
+            const sway = Math.round(Math.sin(y / 115 + clock / 24) * (5 + rise * 12) / 4) * 4;
+            const rag = 8 + Math.round((Math.sin(y * .19 - clock / 5) + 1) * 6);
+            rect(c, '#a52c12', sway - width - rag, y, (width + rag) * 2, 8);
+            rect(c, '#ef4612', sway - width, y, width * 2, 8);
+            rect(c, '#ff851b', sway - width * .78, y, width * 1.56, 8);
+            const twist = Math.sin(y / 65 + clock / 9), hot = sway + twist * width * .48;
+            rect(c, '#ffc532', hot - width * .43, y, width * .86, 8);
+            rect(c, '#fff18a', hot - 20 - rise * 10, y, 40 + rise * 20, 8);
+            rect(c, '#fffbd6', hot - 7, y, 14, 8);
+            // A second, narrower spiral crosses in front of the fire column.
+            const ribbon = sway - twist * width * .78;
+            rect(c, '#ffdb50', ribbon - 8, y, 16, 8);
         }
-        for (let i = 0; i < 12; i++) {
-            const y = -mod(i * 47 + clock * 2.3, 490), r = 44 - y * .22;
-            const x = Math.cos(i + clock / 16) * r;
-            rect(c, i % 2 ? '#d8e9ef' : '#607897', x - 9, y, 18, 8);
-            rect(c, '#ffca6d', x - 5, y - 4, 14, 4);
+        // Individual upward-pointing tongues break the funnel silhouette.
+        for (let i = 0; i < 38; i++) {
+            const y = -mod(i * 83 + clock * 3.6, height - 36) - 12;
+            const side = i % 2 ? 1 : -1, width = 68 - y / height * 112;
+            const x = side * (width - 12), flick = mod(i * 7 + Math.floor(clock / 4) * 3, 24);
+            const tip = 24 + flick;
+            poly(c, [[x - 17, y + 16], [x + 17, y + 16], [x + 21, y - 8],
+                [x + side * 10, y - 8], [x + side * 10, y - tip],
+                [x - side * 4, y - tip + 12], [x - 13, y - 4]], '#ff6b16');
+            rect(c, '#ffcf36', x - 7, y - 8, 14, 24);
+            rect(c, '#fff4a0', x - 3, y + 2, 6, 14);
         }
-        rect(c, '#fff8bb', -158, -516, 316, 6);
-        rect(c, '#ffb850', -142, -526, 284, 7);
-        // Outer wind's right boundary matches the escapable band at x + 220.
-        for (let i = 0; i < 7; i++) {
-            const y = -30 - i * 60;
-            rect(c, '#ffdba4', 183 + mod(clock + i * 11, 24), y, 20, 3);
+        // Flame crown is tied to the same world height as fatal capture.
+        for (let i = 0; i < 13; i++) {
+            const x = -180 + i * 28, tip = 20 + mod(i * 17 + Math.floor(clock / 5) * 7, 40);
+            poly(c, [[x, -height + 12], [x + 28, -height + 12], [x + 24, -height - 16],
+                [x + 16, -height - 16], [x + 16, -height - tip], [x + 8, -height - tip + 8],
+                [x + 8, -height - 24], [x, -height - 8]], '#ed4e12');
+            rect(c, '#ffac24', x + 6, -height - tip + 20, 12, tip - 8);
+            rect(c, '#fff2a0', x + 8, -height - 4, 8, 16);
+        }
+        for (let i = 0; i < 34; i++) {
+            const y = -mod(i * 73 + clock * (3 + i % 3), height + 90);
+            const radius = 100 - y * .13, x = Math.cos(i * 2.4 + clock / 13) * radius;
+            rect(c, i % 3 ? '#ffb72b' : '#fff2a0', x, y, 4 + i % 2 * 4, 8);
+            rect(c, '#e84c16', x, y + 8, 4, 10);
+        }
+        for (let i = 0; i < 8; i++) {
+            const y = -mod(i * 113 + clock * 2.7, height - 20);
+            const x = Math.cos(i + clock / 16) * (65 - y * .12);
+            rect(c, '#803522', x - 9, y, 18, 10);
+            rect(c, '#ffc15b', x - 9, y, 18, 3);
+        }
+        // The approach-side sparks end at the actual outer wind boundary.
+        for (let i = 0; i < 10; i++) {
+            const y = -30 - i * 84;
+            rect(c, '#ffc852', 183 + mod(clock + i * 11, 18), y, 18, 3);
         }
         c.restore();
     }
@@ -138,11 +171,7 @@
                     c.drawImage(data.layers[layer], Math.round(x), Math.round(H * .81 - 430 - g.camY * .045));
             }
             c.globalAlpha = 1;
-            const s = g.terrain.z4a2.chase;
-            if ((!s || !s.escaped) && (!s?.active || g.player.x - s.x > g.W * .8)) {
-                // Distant storm remains visible when the real funnel is offscreen.
-                tornado(c, s || { x: 0, base: 0 }, t, .28, W * .13, H * .72);
-            }
+
         },
         drawBack(c, g) {
             const z = g.terrain.z4a2, v = g.view;
@@ -181,8 +210,6 @@
                     for (let i = 0; i < 4; i++) rect(c, '#b4e5e7', x + 14 + i * 8, top + 12 + i * 9, 8, 12);
                 }
             }
-            const s = z.chase;
-            if (s?.active && !s.escaped && s.x + 240 > v.x0 && s.x - 170 < v.x1) tornado(c, s, g.terrain.clock);
             if (v.x1 > 16550 && v.x0 < 16850) {
                 rect(c, '#effff1', 16650, 0, 28, 520); rect(c, '#64c6cf', 16750, 0, 28, 520);
                 rect(c, '#f4ffe6', 16620, 0, 188, 24);
@@ -213,6 +240,10 @@
             for (let x = p.x - p.w / 2 + 6, i = 0; x < p.x + p.w / 2 - 6; x += 16, i++) rect(c, rainbow[i % 7], x, p.y + 11, 10, 5);
         },
         drawFront(c, g) {
+            const s = g.terrain.z4a2.chase;
+            // Fire remains visible across elevated roads; the player draws on
+            // top so the entire capture ascent can still be followed.
+            if (s?.active && !s.escaped && s.x + 250 > g.view.x0 && s.x - 250 < g.view.x1) tornado(c, s);
             const t = g.terrain.clock;
             for (const zone of g.terrain.fireZones) {
                 if (zone.x1 < g.view.x0 || zone.x0 > g.view.x1) continue;
@@ -227,7 +258,6 @@
                 // Yellow chevrons announce the flame crossing ahead.
                 rect(c, '#ffe170', zone.x0 - 44, zone.surface.f(zone.x0 - 44) - 6, 24, 4);
             }
-            const s = g.terrain.z4a2.chase;
             if (!s) return;
             for (const d of s.projectiles) {
                 if (d.hit || d.x < g.view.x0 - 60 || d.x > g.view.x1 + 60) continue;
@@ -268,7 +298,7 @@
             for (let i = 0; i < 14; i++) {
                 const x = g.camX + mod(i * 137 - s.clock * (2 + i % 3), g.W + 100) - 50;
                 const y = g.camY + mod(i * 67, g.H);
-                rect(c, i % 3 ? '#eaffd0' : '#ffcc7e', x, y, 13 + i % 3 * 5, 2);
+                rect(c, i % 3 ? '#ffd65b' : '#ff7930', x, y, 13 + i % 3 * 5, 2);
             }
         },
         drawHUD(c, g) {

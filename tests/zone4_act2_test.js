@@ -35,7 +35,18 @@ test('input-only dodging completes every checkpoint, roof, treasury and bridge r
             const s = route === 'treasury' ? t.z4a2.treasury : t.z4a2.roofs[+route.slice(-1)];
             p.place(s.x0 + 80, 0, s.f(s.x0 + 80));
         }
-        assert(run(p, hz, 90, dodge, () => cleared(t)), `${hz}/${route}: ${p.x},${p.y}`);
+        let pursuitFrames = 0, fastPursuitFrames = 0;
+        assert(run(p, hz, 90, player => {
+            const s = t.z4a2.chase;
+            if (route === 'start' && s?.active && !s.grace && !s.escaped) {
+                assert(player.x - s.x < 550, `storm fell out of the chase at ${hz}Hz, x=${player.x}`);
+                assert(player.y > s.base - s.height, 'storm reaches above the current route');
+                pursuitFrames++;
+                if (s.speed > 10) fastPursuitFrames++;
+            }
+            return dodge(player);
+        }, () => cleared(t)), `${hz}/${route}: ${p.x},${p.y}`);
+        if (route === 'start') assert(pursuitFrames > hz * 20 && fastPursuitFrames > hz / 4, 'sustained pursuit including boost speeds');
         assert.strictEqual(deaths, 0, `${hz}/${route}`);
         assert(t.z4a2.chase.escaped);
     }
@@ -52,12 +63,24 @@ test('tornado starts after the teaching area, uses world progress, and lower win
     for (const hz of [30, 60, 144]) {
         const { t, p } = fixture(); run(p, hz, 5); assert(!t.z4a2.chase.active);
         p.place(2100, 0, 560); p.update({}, 1 / hz); const s = t.z4a2.chase;
-        assert(s.active && s.grace > 0 && Math.abs(p.x - s.x - 640) < 1);
+        assert(s.active && s.grace > 0 && Math.abs(p.x - s.x - 420) < 1);
         s.grace = 0; const before = s.x; p.update({}, 1 / hz);
-        assert(Math.abs(s.x - before - 5.15 * 60 / hz) < 1e-6);
+        assert(s.x > before && s.x - before <= 18 * 60 / hz, 'continuous bounded world motion');
         s.x = p.x - 170; p.xsp = 5; p.state = E.STATE.AIRBORNE; p.ysp = 0;
         assert(run(p, hz, 4, { right: true }, () => p.x - s.x > 230));
         assert(!s.caught && p.state !== E.STATE.DYING);
+    }
+});
+
+test('stopping lets the actual storm catch and lift Scar on both low and high routes', () => {
+    for (const hz of [30, 60, 144]) for (const [x, y] of [[3800, 660], [6400, 200], [7200, 90]]) {
+        const { t, p } = fixture(); p.place(x, 0, y);
+        p.shield = true; p.invincTimer = 3000;
+        assert(run(p, hz, 12, {}, () => t.z4a2.chase.caught), `${hz}/${x}: standing still must be caught`);
+        const s = t.z4a2.chase;
+        assert(s.base - s.height < y - 250, 'crown towers above upper routes');
+        assert(run(p, hz, 3, {}, () => p.state === E.STATE.DYING));
+        assert.strictEqual(p.deathReason, 'FIRE TORNADO');
     }
 });
 test('inner capture lifts through loop collision and kills at its visible crown despite all protections', () => {
@@ -67,7 +90,7 @@ test('inner capture lifts through loop collision and kills at its visible crown 
         Object.assign(p, { shield: true, rings: 50, invincTimer: 2000, invulnTimer: 2000 });
         let deathY, prior; p.events.deathStart = () => { deathY = p.y; };
         assert(run(p, hz, 5, () => { prior = { shield: p.shield, rings: p.rings, invinc: p.invincTimer, invuln: p.invulnTimer }; return { right: true, jumpHeld: true, jumpPressed: true }; }, () => p.state === E.STATE.DYING));
-        assert(s.caught && deathY - p.radii.height <= s.base - 510 + 1);
+        assert(s.caught && deathY - p.radii.height <= s.base - s.height + 1);
         assert.strictEqual(p.deathReason, 'FIRE TORNADO'); assert(prior.shield && prior.rings >= 50 && prior.invinc > 0 && prior.invuln > 0);
         assert.strictEqual(p.externalMotion, null);
         const life = p.lives; run(p, hz, 5); assert.strictEqual(p.lives, life - 1);
