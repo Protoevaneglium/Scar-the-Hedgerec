@@ -4,7 +4,9 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.8](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.8/scar-the-hedgerec-v0.0.8.apk)** — all ten acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.9](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.9/scar-the-hedgerec-v0.0.9.apk)** — all ten acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**v0.0.9:** Cinder City's fire now uses the owner's supplied Angel Island flame sprites. Shared 2.5D sprites use small texture pages with identical pixels, avoiding large-atlas GPU stalls while keeping the established appearance and physics.
 
 **Zone 4 Act 1 — Cinder City:** A Crisis City-inspired burning metropolis with three elevated routes above a continuous recovery street, three road loops, building interiors and a collapsed overpass. Original city artwork, animated fire, smoke, ash and a new soundtrack accompany the shared Scar gameplay. Cross hazardous flames quickly and cool down on clear pavement; the HEAT meter and warning sound precede normal shield/ring damage. Fire timings remain configurable, with a provisional 1.8-second exposure allowance. Play at `/?stage=z4_act1&nointro` or continue after Phantom Guardian.
 

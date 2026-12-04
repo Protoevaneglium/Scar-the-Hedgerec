@@ -1,0 +1,53 @@
+/** Real GPU renderer regression: compare full-atlas stalls with exact-pixel texture pages. */
+'use strict';
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const {chromium}=require('playwright'),{startServer}=require('../server');
+const out=path.resolve('output/qa/render-performance');fs.mkdirSync(out,{recursive:true});
+const report={passed:false,errors:[],views:[],limitations:['Recorded Chromium/GPU host only; canvas submission and RAF timings do not certify every physical device.']};
+const summary=values=>{const v=[...values].sort((a,b)=>a-b);return{samples:v.length,medianMs:v[Math.floor(v.length*.5)],p95Ms:v[Math.min(v.length-1,Math.floor(v.length*.95))],maxMs:v[v.length-1]};};
+async function main(){
+    const server=startServer({port:0,host:'127.0.0.1',nativeOnly:true,open:false,log:()=>{}});await new Promise(r=>server.once('listening',r));
+    let browser;
+    try{
+        browser=await chromium.launch({headless:true,...(process.env.SCAR_BROWSER_PATH?{executablePath:process.env.SCAR_BROWSER_PATH}:{})});
+        const system=await (await browser.newBrowserCDPSession()).send('SystemInfo.getInfo');report.renderer=system.gpu.auxAttributes?.glRenderer;
+        const page=await browser.newPage({viewport:{width:1100,height:720}});page.on('pageerror',e=>report.errors.push(String(e)));
+        await page.goto(`http://127.0.0.1:${server.address().port}/?nointro&stage=z4_act1`);await page.waitForFunction(()=>window.sonicGame?.scarSheetLoaded);
+        await page.addStyleTag({content:'#pause-panel{display:none!important}'});
+        await page.evaluate(()=>{const g=sonicGame;g.gotoCheckpoint(0);g.paused=true;g.titleCard=null;g.fadeAlpha=0;});
+        const views=await page.evaluate(()=>sonicGame.getCampaignStages().flatMap(stage=>{
+            const g=sonicGame;g.loadStage(stage,{skipTitleCard:true,skipFade:true});
+            const n=g.terrain.checkpoints.length,indices=stage==='z4_act1'?Array.from({length:n},(_,i)=>i):[...new Set([0,Math.floor(n/2),n-1])];
+            return indices.map(cp=>({stage,cp}));
+        }));
+        views.push({stage:'z3_act3',cp:1,bossPhase:'giantOpen'});
+        for(const view of views){
+            await page.evaluate(({stage,cp,bossPhase})=>{const g=sonicGame;g.loadStage(stage,{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(cp);g.paused=true;g.stageTime=15;
+                if(bossPhase){Object.assign(g.terrain.boss,{active:true,phase:2,state:bossPhase,x:2520,y:560,fistX:2240});g.player.place(2200,0,560);g.snapCamera();}
+                g.render();},view);
+            // Let lazy page images decode; keep cold loading out of steady-frame measurements.
+            await page.waitForTimeout(100);
+            const times=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<3;i++)g.render();const values=[];for(let i=0;i<24;i++){g.terrain.clock++;const at=performance.now();g.render();values.push(performance.now()-at);}return values;});
+            const result={...view,...summary(times)};report.views.push(result);
+            assert(result.medianMs<32,`${view.stage}/${view.cp}: sustained renderer stalls: ${result.medianMs}ms`);
+        }
+        await page.evaluate(()=>{const g=sonicGame;g.loadStage('z4_act1',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(0);g.paused=true;g.stageTime=15;
+            const data=ScarSpriteModelData,c=g.ctx;window.__perfPages=data.textures;data.textures=null;
+            window.__perfDraw=c.drawImage;window.__legacyDrawn=false;c.drawImage=function(source,...args){if(source.src?.endsWith('/sprite_models.png'))window.__legacyDrawn=true;return __perfDraw.call(this,source,...args);};g.render();});
+        await page.waitForFunction(()=>window.__legacyDrawn);
+        const legacy=await page.evaluate(()=>{const values=[];for(let i=0;i<12;i++){const t=performance.now();sonicGame.render();values.push(performance.now()-t);}return values;});
+        report.legacyFullAtlas=summary(legacy);
+        await page.evaluate(()=>{ScarSpriteModelData.textures=window.__perfPages;sonicGame.ctx.drawImage=window.__perfDraw;sonicGame.render();});
+        await page.waitForTimeout(200);
+        const paged=await page.evaluate(()=>{const g=sonicGame;for(let i=0;i<5;i++)g.render();const values=[];for(let i=0;i<120;i++){const t=performance.now();g.render();values.push(performance.now()-t);}return values;});
+        report.pagedAtlas=summary(paged);report.improvement=report.legacyFullAtlas.medianMs/Math.max(.01,report.pagedAtlas.medianMs);
+        if(report.legacyFullAtlas.medianMs>32)assert(report.improvement>3,'large-atlas GPU stalls must be substantially reduced');
+        // Drain the synthetic back-to-back draw workload before timing normal RAF.
+        const raf=await page.evaluate(async()=>{for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);const gaps=[];let last=await new Promise(requestAnimationFrame);for(let i=0;i<120;i++){const at=await new Promise(requestAnimationFrame);gaps.push(at-last);last=at;}return gaps;});
+        report.frameIntervals=summary(raf);report.frameIntervals.over50ms=raf.filter(t=>t>50).length;
+        assert(report.frameIntervals.over50ms<12,'steady frame scheduling must not repeatedly stall for 50ms');
+        await page.locator('#game').screenshot({path:path.join(out,'supplied-flames.png')});
+        assert.deepStrictEqual(report.errors,[]);report.passed=true;
+    }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'browser-report.json'),JSON.stringify(report,null,2)+'\n');}
+}
+main().then(()=>console.log(JSON.stringify(report,null,2))).catch(e=>{console.error(e);process.exitCode=1});

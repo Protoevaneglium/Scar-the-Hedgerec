@@ -1,10 +1,29 @@
-/** Original canvas architecture and fire art. No reference screenshots or extracted Sega assets. */
+/** Original city architecture with the owner's supplied Angel Island flame sprites. */
 (function (root) {
     'use strict';
     const TAU = Math.PI * 2, mod = (n, d) => ((n % d) + d) % d;
     const palettes = [['#260f25', '#af3025', '#ffc15b'], ['#361023', '#d14b24', '#ffca66'],
         ['#120e21', '#70202e', '#ed823c'], ['#29203c', '#aa392e', '#ffd179']];
     const caches = new WeakMap();
+    let fireSheet = null, fireLoaded = false;
+    function loadFire() {
+        if (!fireSheet && typeof root.Image === 'function') {
+            fireSheet = new root.Image();
+            fireSheet.onload = () => { fireLoaded = true; };
+            fireSheet.onerror = () => { fireLoaded = false; };
+            fireSheet.src = 'assets/cinder_fire.png';
+        }
+    }
+    function spriteFlame(c, group, phase, centerX, bottom, height) {
+        loadFire();
+        const f = root.CinderFireData?.frames[group + '_' + mod(Math.floor(phase), 4)];
+        if (!f || !fireLoaded || !fireSheet.naturalWidth) return false;
+        const r = f.atlasRect, v = f.visibleRect, width = height * v.w / v.h;
+        const smoothing = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+        c.drawImage(fireSheet, r.x + v.x, r.y + v.y, v.w, v.h, centerX - width / 2, bottom - height, width, height);
+        c.imageSmoothingEnabled = smoothing;
+        return true;
+    }
     function poly(c, p, color) {
         c.fillStyle = color; c.beginPath(); c.moveTo(...p[0]);
         for (let i = 1; i < p.length; i++) c.lineTo(...p[i]); c.closePath(); c.fill();
@@ -34,18 +53,9 @@
         line(c, [[x + w * .65, y + 14], [x + w * .45, y + h * .32], [x + w * .63, y + h * .48]], '#171824', 4);
         for (let i = 0; i < 3; i++) line(c, [[x + 10 + i * 13, y + 3], [x + 6 + i * 13, y - 19 - i * 5]], '#40313d', 2);
     }
-    function flame(c, x, y, w, h, phase, decorative) {
-        for (let i = 0; i < 4; i++) {
-            const xx = x + i * w / 4, wave = Math.sin(phase + i * 1.7);
-            poly(c, [[xx, y], [xx - w * .08, y - h * .32], [xx + w * .12, y - h * (.74 + wave * .12)],
-                [xx + w * .16, y - h], [xx + w * .27, y - h * .48], [xx + w * .34, y]], decorative ? '#dc542b' : '#ff6727');
-            poly(c, [[xx + w * .04, y], [xx + w * .15, y - h * .62], [xx + w * .29, y]], decorative ? '#ffab43' : '#ffce54');
-            if (!decorative) poly(c, [[xx + w * .1, y], [xx + w * .17, y - h * .32], [xx + w * .24, y]], '#fff3aa');
-        }
-    }
     function cache(c) {
         if (caches.has(c)) return caches.get(c);
-        const data = { skyline: [], asphalt: null, flames: null, buildings: null };
+        const data = { skyline: [], asphalt: null, buildings: null };
         for (let layer = 0; layer < 3; layer++) {
             const scale = [.67, .85, 1][layer];
             const a = canvas(Math.ceil(2048 * scale), Math.ceil(640 * scale)); if (!a) break;
@@ -67,14 +77,6 @@
             line(d, [[40, 55], [31, 83], [43, 109], [38, 128]], '#292a33', 2);
             data.asphalt = c.createPattern(texture, 'repeat');
         }
-        const a = canvas(512, 128);
-        if (a) {
-            for (let i = 0; i < 8; i++) {
-                flame(a.getContext('2d'), i * 64 + 5, 48, 46, 48, i * TAU / 8, false);
-                flame(a.getContext('2d'), i * 64 + 5, 128, 46, 80, i * TAU / 8, true);
-            }
-            data.flames = a;
-        }
         const buildings = canvas(600, 400);
         if (buildings) {
             for (let i = 0; i < 3; i++) tower(buildings.getContext('2d'), i * 200 + 10, 30, 150, 350, 2, i * 11);
@@ -83,8 +85,8 @@
         caches.set(c, data); return data;
     }
     function decorativeFlame(c, data, x, y, w, h, phase) {
-        if (data.flames) c.drawImage(data.flames, mod(Math.floor(phase), 8) * 64, 48, 64, 80, x, y - h, w, h);
-        else flame(c, x, y, w, h, phase, true);
+        const count = Math.max(1, Math.ceil(w / (h * .45)));
+        for (let i = 0; i < count; i++) spriteFlame(c, 'boss_round', phase + i, x + (i + .5) * w / count, y, h * (.85 + mod(i, 2) * .15));
     }
     function road(c, s, g, main) {
         const x0 = Math.max(s.x0, g.view.x0), x1 = Math.min(s.x1, g.view.x1); if (x1 <= x0) return;
@@ -112,6 +114,7 @@
     const Art = {
         skyColors: (progress, clock, era) => root.SonicEngine.skyColors(palettes, progress, clock, era),
         drawBackground(c, g) {
+            loadFire();
             const t = g.terrain.clock, W = g.W, H = g.H, data = cache(c);
             const grad = c.createLinearGradient(0, 0, 0, H);
             Art.skyColors(g.player.x / g.terrain.endX, t, g.terrain.timeEra).forEach((color, i) => grad.addColorStop([0, .55, 1][i], color));
@@ -193,7 +196,7 @@
             for (let x = p.x - p.w / 2 + 6; x < p.x + p.w / 2 - 8; x += 18) poly(c, [[x, p.y + 5], [x + 8, p.y + 5], [x + 3, p.y + 16], [x - 5, p.y + 16]], '#d49845');
         },
         drawFront(c, g) {
-            const data = cache(c), clock = g.terrain.clock;
+            const clock = g.terrain.clock;
             for (const zone of g.terrain.fireZones) {
                 const x0 = Math.max(zone.x0, g.view.x0), x1 = Math.min(zone.x1, g.view.x1); if (x1 <= x0) continue;
                 const top = [], bottom = [];
@@ -202,10 +205,9 @@
                 poly(c, top.concat(bottom.slice().reverse()), 'rgba(255,157,38,.23)');
                 // Atlas is clipped to exactly the registered horizontal bounds.
                 c.save(); c.beginPath(); c.moveTo(...top[0]); for (const p of top.slice(1).concat(bottom.slice().reverse())) c.lineTo(...p); c.closePath(); c.clip();
-                for (let x = Math.floor(x0 / 40) * 40; x < x1; x += 40) {
-                    const b = g.terrain.fireBounds(zone, x + 20), f = Math.floor(clock * .18 + x / 40) % 8;
-                    if (data.flames) c.drawImage(data.flames, f * 64, 0, 64, 48, x, b.top, 40, zone.height);
-                    else flame(c, x, b.bottom, 40, zone.height, clock * .18, false);
+                for (let x = Math.floor(x0 / 14) * 14; x < x1 + 14; x += 14) {
+                    const b = g.terrain.fireBounds(zone, x + 7);
+                    spriteFlame(c, 'general_tall', clock * .16 + Math.floor(x / 14), x + 7, b.bottom, zone.height);
                 }
                 c.restore();
                 line(c, bottom, '#ffef96', 3);

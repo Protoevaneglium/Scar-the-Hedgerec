@@ -33,10 +33,13 @@ function checkDraw(record, atlas, en, style) {
         'normally loaded enemy bodies must not be replaced or augmented with invented shapes');
     const draw = images[0];
     let [image, sx, sy, w, h, dx, dy, dw, dh] = draw.args;
-    if (image.src === (style === 'cel' ? 'assets/models/sprite_cel.png' : 'assets/models/sprite_models.png')) {
+    assert(sx >= 0 && sy >= 0 && sx + w <= image.naturalWidth && sy + h <= image.naturalHeight);
+    const texturePage = models.textures[style === 'cel' ? 'cel' : 'volume'].findIndex(p => p.file === image.src);
+    if (texturePage >= 0 || image.src === (style === 'cel' ? 'assets/models/sprite_cel.png' : 'assets/models/sprite_models.png')) {
         // The owner's 2.5D presentation permits verified derivatives, retaining the same
         // species, animation selection and source-crop anchors. Validate the inverse mapping.
-        const entry = Object.entries(models.frames).find(([, f]) => f.x === sx && f.y === sy && f.w === w && f.h === h);
+        const entry = Object.entries(models.frames).find(([, f]) => f.w === w && f.h === h && (texturePage >= 0
+            ? f.texture.page === texturePage && f.texture.x === sx && f.texture.y === sy : f.x === sx && f.y === sy));
         assert(entry, 'the rendered model must have a recorded source crop');
         const [file, crop] = entry[0].split(':');
         assert.strictEqual('assets/' + file, atlas.file);
@@ -55,7 +58,7 @@ function checkDraw(record, atlas, en, style) {
     const [key, frame] = entry;
     assert.deepStrictEqual([dx, dy, dw, dh], [-frame.display.ax, -frame.display.ay, frame.display.w, frame.display.h],
         `${key} must retain its established display size and ground anchor`);
-    assert(sx >= 0 && sy >= 0 && sx + w <= image.naturalWidth && sy + h <= image.naturalHeight);
+    assert(sx >= 0 && sy >= 0 && sx + w <= atlas.width && sy + h <= atlas.height);
     return key;
 }
 function checkMarker(record) {

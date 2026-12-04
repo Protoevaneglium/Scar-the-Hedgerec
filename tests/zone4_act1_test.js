@@ -169,7 +169,7 @@ test('real runtime pause/visibility guards freeze heat, and sign completion guar
 test('every checkpoint/era and missing/delayed asset mode renders with bounded cached art', () => {
     for (const imageMode of ['complete', 'missing', 'delayed']) {
         const h = createGameHarness({ stage: 'z4_act1', deferImages: imageMode === 'delayed',
-            failImages: imageMode === 'missing' ? ['assets/scar_sheet.png', 'assets/common_objects.png', 'assets/models/sprite_models.png'] : [] });
+            failImages: imageMode === 'missing' ? ['assets/scar_sheet.png', 'assets/common_objects.png', 'assets/models/sprite_models.png', 'assets/cinder_fire.png', ...require('../public/assets/models/manifest.json').textures.volume.map(p=>p.file)] : [] });
         try {
             const g = h.game; g.render(); const count = h.canvases.length;
             for (let pass = 0; pass < 3; pass++) for (let cp = 0; cp < 6; cp++) for (const era of ['past', 'present', 'good_future']) {

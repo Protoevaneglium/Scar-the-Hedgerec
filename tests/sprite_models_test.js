@@ -36,25 +36,40 @@ test('each Scar animation and the common objects render through one shared model
     const ctx=new Proxy(h.ctx,{get(t,k){if(k==='drawImage')return(...a)=>calls.push(a);return typeof t[k]==='function'?t[k].bind(t):t[k];}});
     try{
         for(let sx=0;sx<336;sx+=48){calls.length=0;g.drawModelSprite(ctx,g.scarSheet,sx,0,48,48,-23,-28,48,48);
-            assert.strictEqual(calls.length,1);assert.strictEqual(calls[0][0].src,'assets/models/sprite_models.png');
+            assert.strictEqual(calls.length,1);assert(manifest.textures.volume.some(p=>p.file===calls[0][0].src));
             assert.deepStrictEqual(calls[0].slice(5),[-29,-34,60,60]);}
         for(const draw of [()=>g.drawRing(ctx,20,30,0),()=>g.drawMonitorObj(ctx,g.terrain.monitors[0]),()=>g.drawEnemy(ctx,g.terrain.enemies[0])]){
-            calls.length=0;draw();assert(calls.some(a=>a[0].src==='assets/models/sprite_models.png'));}
+            calls.length=0;draw();assert(calls.some(a=>manifest.textures.volume.some(p=>p.file===a[0].src)));}
         for(let i=0;i<60;i++)h.frame();assert.strictEqual(h.canvasStats().invalid,0);
         assert(h.canvases.length<15,'models cannot allocate per-frame canvases');
     }finally{h.dispose();}
 });
 test('missing or delayed models retain the real source sprites, then recover without reloads or a draw error',()=>{
     for(const mode of ['missing','delayed']){
-        const h=createGameHarness({stage:'z3_act1',deferImages:mode==='delayed',failImages:mode==='missing'?['assets/models/sprite_models.png']:[]}),g=h.game;
+        const h=createGameHarness({stage:'z3_act1',deferImages:mode==='delayed',failImages:mode==='missing'?manifest.textures.volume.map(p=>p.file):[]}),g=h.game;
         try{
             h.flushImages(im=>!im.src.includes('/models/'));const calls=[];
             const ctx=new Proxy(h.ctx,{get(t,k){if(k==='drawImage')return(...a)=>calls.push(a);return typeof t[k]==='function'?t[k].bind(t):t[k];}});
             g.drawModelSprite(ctx,g.scarSheet,0,0,48,48,-23,-28,48,48);
             assert.strictEqual(calls[0][0].src,'assets/scar_sheet.png');
             h.flushImages();calls.length=0;g.drawModelSprite(ctx,g.scarSheet,0,0,48,48,-23,-28,48,48);
-            assert.strictEqual(calls[0][0].src,mode==='missing'?'assets/scar_sheet.png':'assets/models/sprite_models.png');
+            assert.strictEqual(calls[0][0].src,mode==='missing'?'assets/scar_sheet.png':manifest.textures.volume[manifest.frames['scar_sheet.png:0,0,48,48'].texture.page].file);
             h.frame();assert.strictEqual(h.canvasStats().invalid,0);
         }finally{h.dispose();}
+    }
+});
+test('bounded texture pages preserve every original volume/cel pixel and source anchor',()=>{
+    for(const [style,legacy] of [['volume','sprite_models.png'],['cel','sprite_cel.png']]){
+        const atlas=decodePng(fs.readFileSync(path.join(root,'assets/models',legacy)));
+        const pages=manifest.textures[style].map(meta=>{
+            const bytes=fs.readFileSync(path.join(root,meta.file));assert.strictEqual(hash(bytes),meta.sha256);
+            const image=decodePng(bytes);assert.strictEqual(image.width,meta.width);assert.strictEqual(image.height,meta.height);
+            assert(image.width<=1536&&image.height<=1536,'GPU texture dimensions must remain bounded');return image;
+        });
+        for(const f of Object.values(manifest.frames)){
+            const r=f.texture,p=pages[r.page];assert(p&&r.x>=0&&r.y>=0&&r.x+f.w<=p.width&&r.y+f.h<=p.height);
+            for(let y=0;y<f.h;y++)assert(atlas.data.subarray(((f.y+y)*atlas.width+f.x)*4,((f.y+y)*atlas.width+f.x+f.w)*4)
+                .equals(p.data.subarray(((r.y+y)*p.width+r.x)*4,((r.y+y)*p.width+r.x+f.w)*4)),'paged model pixels changed');
+        }
     }
 });

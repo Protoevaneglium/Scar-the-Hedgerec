@@ -155,7 +155,7 @@ test('the real Act 1 sign/tally transitions to Act 2 and saved checkpoints recov
 });
 test('shared water drawing, floating animation and warnings render with missing/delayed assets and pause freezes oxygen',()=>{
     for(const mode of ['complete','missing','delayed']){
-        const h=createGameHarness({stage:'z3_act2',deferImages:mode==='delayed',failImages:mode==='missing'?['assets/scar_sheet.png','assets/models/sprite_models.png','assets/common_objects.png']:[]}),g=h.game;
+        const h=createGameHarness({stage:'z3_act2',deferImages:mode==='delayed',failImages:mode==='missing'?['assets/scar_sheet.png','assets/models/sprite_models.png','assets/common_objects.png',...require('../public/assets/models/manifest.json').textures.volume.map(p=>p.file)]:[]}),g=h.game;
         try{
             g.titleCard=null;g.fadeAlpha=0;
             for(let cp=0;cp<g.terrain.checkpoints.length;cp++){g.gotoCheckpoint(cp);for(const era of ['past','present','good_future']){g.terrain.timeEra=era;g.render();}}

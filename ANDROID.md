@@ -1,6 +1,6 @@
-# Android v0.0.8
+# Android v0.0.9
 
-[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.8/scar-the-hedgerec-v0.0.8.apk).
+[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.9/scar-the-hedgerec-v0.0.9.apk).
 
 The cyan-and-green Android launcher icon uses Scar’s game sprite and the title “Scar the Hedgrec”. The full thumbnail is also available in `public/assets/scar_thumbnail.png`; generation prompts are recorded in `ARTWORK.json`.
 
@@ -9,6 +9,12 @@ The APK includes all ten campaign acts, the intro, music, voices and sprite shee
 The current act and checkpoint are saved automatically. After a reload, renderer retry or app recreation, pressing Start continues from that safe checkpoint. Score, lives and shield are retained; rings, act time and temporary power-ups restart. Completed acts remain completed even if the app restarts during the sign or results tally. Existing v0.0.1 visited acts migrate on update.
 
 Switching away pauses the game and audio. Returning shows Resume; held inputs cannot skip that screen. Android Back closes Rosey's conversation, then pauses gameplay; pressing Back while paused offers Exit. The host preserves local progress and provides Retry if the WebView renderer stops.
+
+## New in v0.0.9
+
+Cinder City uses the owner's supplied Angel Island burning-area flame sprites, with the complete source sheet, original credits, source hashes and transparency/crop records retained. Hazardous flames and decorative city fire remain distinct; exposure timing and collision geometry are unchanged.
+
+The shared 2.5D renderer now loads small texture pages instead of repeatedly drawing from an oversized atlas. Pixel tests prove the paged volume and cel sprites match the original atlas exactly. Missing or delayed pages still fall back to native sprites. A Chromium regression samples every act, compares the old and new texture paths, and records actual animation-frame intervals; run `npm run test:render-performance-browser`. Physical-device frame rates remain hardware-dependent.
 
 ## New in v0.0.8
 

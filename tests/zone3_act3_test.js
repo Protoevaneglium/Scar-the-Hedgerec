@@ -78,7 +78,7 @@ test('damage, sand escape, death in each phase and repeated resets retain ordina
 });
 test('real E/on-screen switching preserves encounter state; pause and asset failures render safely',()=>{
     for(const mode of ['complete','missing','delayed']){
-        const h=createGameHarness({stage:'z3_act3',deferImages:mode==='delayed',failImages:mode==='missing'?['assets/models/sprite_cel.png','assets/phantom_boss.png','assets/rosie.png']:[]}),g=h.game;
+        const h=createGameHarness({stage:'z3_act3',deferImages:mode==='delayed',failImages:mode==='missing'?['assets/models/sprite_cel.png','assets/phantom_boss.png','assets/rosie.png',...require('../public/assets/models/manifest.json').textures.cel.map(p=>p.file)]:[]}),g=h.game;
         try{
             g.gotoCheckpoint(1);g.player.place(1500,0,560);h.frame();const b=g.terrain.boss;
             const key=()=>h.dispatchWindow('keydown',{code:'KeyE',repeat:false,preventDefault(){}});
