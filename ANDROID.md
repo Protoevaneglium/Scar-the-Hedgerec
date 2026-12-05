@@ -1,14 +1,18 @@
-# Android v0.0.11
+# Android v0.0.12
 
-[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.11/scar-the-hedgerec-v0.0.11.apk).
+[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.12/scar-the-hedgerec-v0.0.12.apk).
 
 The cyan-and-green Android launcher icon uses Scar’s game sprite and the title “Scar the Hedgrec”. The full thumbnail is also available in `public/assets/scar_thumbnail.png`; generation prompts are recorded in `ARTWORK.json`.
 
-The APK includes all eleven campaign acts, the intro, music, voices and sprite sheets. It runs offline on Android 8.0/API 26 or newer and uses the device's Android System WebView. Touch controls support simultaneous movement and jumping. Xbox/gamepad input accepts native Android button keys, left-stick axes and both D-pad key/hat forms, then feeds the same standard controller controls as the browser version. Native events take precedence over duplicate WebView input. Device removal releases held controls, and returning with held controls requires release before rearming. This follows Android's [controller input guidance](https://developer.android.com/games/sdk/game-controller/controller-input).
+The APK includes all twelve campaign acts, the intro, music, voices and sprite sheets. It runs offline on Android 8.0/API 26 or newer and uses the device's Android System WebView. Touch controls support simultaneous movement and jumping. Xbox/gamepad input accepts native Android button keys, left-stick axes and both D-pad key/hat forms, then feeds the same standard controller controls as the browser version. Native events take precedence over duplicate WebView input. Device removal releases held controls, and returning with held controls requires release before rearming. This follows Android's [controller input guidance](https://developer.android.com/games/sdk/game-controller/controller-input).
 
 The current act and checkpoint are saved automatically. After a reload, renderer retry or app recreation, pressing Start continues from that safe checkpoint. Score, lives and shield are retained; rings, act time and temporary power-ups restart. Completed acts remain completed even if the app restarts during the sign or results tally. Existing v0.0.1 visited acts migrate on update.
 
 Switching away pauses the game and audio. Returning shows Resume; held inputs cannot skip that screen. Android Back closes Rosey's conversation, then pauses gameplay; pressing Back while paused offers Exit. The host preserves local progress and provides Retry if the WebView renderer stops.
+
+## New in v0.0.12
+
+Cinder Rival adds Zone 4 Act 3: a continuous rival race through burning expressways and glass gardens, telegraphed speed boosts, locked-target homing attacks and an eight-hit waterfront duel. The dedicated arena checkpoint skips the race on a boss retry. Supplied native sprites, original music, ordinary jump/spin attacks and the shared animal capsule complete the zone.
 
 ## New in v0.0.11
 
@@ -22,7 +26,7 @@ Fixes Prism Gale's fire tornado: continuous speed-aware pursuit keeps the actual
 
 Prism Gale adds Zone 4 Act 2: a colorful waterfront escape with flat Genesis-style art, Frutiger Aero garden towers and glass, three upper routes over a continuous lower promenade, six checkpoints, an aquarium treasury and original music. A fire tornado pursues Scar; warned fireballs and flying debris cause ordinary damage and launch him backward. The outer wind can be escaped, while inner capture lifts him to a fatal crown. A water curtain ends pursuit before the normal signpost. Cinder City Act 1 now leads into this act.
 
-The Android smoke suite covers all eleven acts and adds native touch completion, tornado pause, protected capture, fatal lift and checkpoint recovery for Prism Gale. This update retains the application ID and established release signing key so it can install over the previous APK and preserve saved progress.
+The Android smoke suite covers all twelve acts and adds native touch completion, tornado pause, protected capture, fatal lift and checkpoint recovery for Prism Gale. This update retains the application ID and established release signing key so it can install over the previous APK and preserve saved progress.
 
 ## New in v0.0.9
 
@@ -69,3 +73,5 @@ The test runner targets the named emulator only. It tests the signed release bui
 GitHub Actions also runs these device checks on a Linux Android 15 emulator and retains the QA reports and screenshots. CI generates a disposable signing key for its own test build; the downloadable APK uses the private local release key.
 
 The native host follows Android's [local WebView content guidance](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content), uses an HTTPS asset origin, and has no Internet, storage, microphone or location permission. External navigation is blocked. Release metadata lives in `release.json`.
+
+The v0.0.12 build adds Cinder Rival Act 3. Its instrumentation reuses the simulation/browser input-only driver from the test APK to exercise the complete race, eight-hit duel and rescue with native controller events, then checks paused attacks and arena-only retry. The test driver is excluded from the release game payload.

@@ -25,6 +25,8 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -339,6 +341,47 @@ public final class ReleaseSmokeTest {
         assertEquals(lives-1,Integer.parseInt(js("window.sonicGame.player.lives")));
         Log.i("ScarQA", "Prism Gale native completion, frozen chase, fatal crown and safe retry passed");
     }
+    private void checkCinderRival() throws Exception {
+        Log.i("ScarQA", "Testing Cinder Rival full race/duel with native controller input");
+        String source;
+        try (InputStream in = instrumentation.getContext().getAssets().open("cinder_rival_controls.js");
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+            byte[] chunk = new byte[4096]; int n;
+            while ((n = in.read(chunk)) != -1) bytes.write(chunk, 0, n);
+            source = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+        }
+        js("window.__rivalControls=(()=>{const module={exports:{}};"+source+";return module.exports;})();window.sonicGame.loadStage('z4_act3',{skipTitleCard:true,skipFade:true});true");
+        controllerAxes(0,0,0,0); until("window.sonicGame.input.gamepadActive");
+        long deadline = SystemClock.uptimeMillis()+180000, nextLog = 0;
+        boolean heldJump = false, captured = false; float lastX = 0, lastY = 0;
+        JSONObject result = null;
+        try {
+            do {
+                result = object("(()=>{const g=sonicGame,p=g.player,b=g.terrain.boss;return{input:__rivalControls(p),grounded:p.grounded,x:p.x,lives:p.lives,phase:b.phase,state:b.state,hits:b.hits,hp:b.hp,done:!!g.terrain.capsule.cleared};})()");
+                if(result.getBoolean("done")) break;
+                if(SystemClock.uptimeMillis()>=nextLog){Log.i("ScarQA","Cinder Rival controller route: "+result);nextLog=SystemClock.uptimeMillis()+10000;}
+                JSONObject input = result.getJSONObject("input");
+                float x = input.optBoolean("right") ? 1 : input.optBoolean("left") ? -1 : 0;
+                float y = input.optBoolean("down") ? 1 : 0;
+                if(x!=lastX || y!=lastY){controllerAxes(x,y,0,0);lastX=x;lastY=y;}
+                boolean jump = result.getBoolean("grounded") ? input.optBoolean("jumpPressed")&&!heldJump : heldJump&&input.optBoolean("jumpHeld");
+                if(jump!=heldJump){controllerKey(KeyEvent.KEYCODE_BUTTON_A,jump);heldJump=jump;}
+                if(!captured && result.getInt("hits")>0){capture("v"+BuildConfig.VERSION_NAME+"-android-rival.png");captured=true;}
+                SystemClock.sleep(20);
+            } while(SystemClock.uptimeMillis()<deadline);
+            assertTrue("Rival race, eight-hit duel and capsule must finish: "+result,result!=null&&result.getBoolean("done"));
+            assertEquals(8,result.getInt("hits")); assertEquals(0,result.getInt("hp")); assertTrue(result.getInt("lives")>0);
+        } finally {controllerKey(KeyEvent.KEYCODE_BUTTON_A,false);controllerAxes(0,0,0,0);}
+        js("sonicGame.loadStage('z4_act3',{skipTitleCard:true,skipFade:true});sonicGame.gotoCheckpoint(4);true");
+        tap(button("#btn-pause"));until("sonicGame.paused");
+        String clock=js("sonicGame.terrain.boss.age");SystemClock.sleep(250);assertEquals(clock,js("sonicGame.terrain.boss.age"));
+        tap(button("#btn-resume"));until("!sonicGame.paused");
+        js("(()=>{const p=sonicGame.player;p.rings=0;p.shield=false;p.invulnTimer=p.invincTimer=0;p.die('RIVAL QA');return true;})()");
+        until("sonicGame.player.state===SonicEngine.STATE.DYING");
+        until("sonicGame.player.state!==SonicEngine.STATE.DYING");
+        assertEquals("true",js("sonicGame.terrain.boss.phase==='arena' && sonicGame.terrain.boss.hp===8 && sonicGame.player.x>=9300"));
+        Log.i("ScarQA", "Cinder Rival native race, eight-hit duel, capsule, pause and arena retry passed");
+    }
     private void capture(String name) throws Exception {
         CountDownLatch drawn = new CountDownLatch(1);
         onMain(activity -> {
@@ -414,12 +457,13 @@ public final class ReleaseSmokeTest {
             checkNativeController();
 
             JSONArray stages = new JSONArray((String)new JSONTokener(js("JSON.stringify(window.sonicGame.getCampaignStages())")).nextValue());
-            assertEquals(11, stages.length());
+            assertEquals(12, stages.length());
             assertEquals("z3_act1", stages.getString(6));
             assertEquals("z3_act2", stages.getString(7));
             assertEquals("z3_act3", stages.getString(8));
             assertEquals("z4_act1", stages.getString(9));
             assertEquals("z4_act2", stages.getString(10));
+            assertEquals("z4_act3", stages.getString(11));
             for (int i=0;i<stages.length();i++) {
                 String stage = stages.getString(i);
                 Log.i("ScarQA", "Rendering checkpoints and lifecycle test: " + stage);
@@ -467,6 +511,7 @@ public final class ReleaseSmokeTest {
                 if(stage.equals("z3_act3"))checkPhantomRosey();
                 if(stage.equals("z4_act1"))checkCinderFireAndRoute();
                 if(stage.equals("z4_act2"))checkPrismGaleAndRoute();
+                if(stage.equals("z4_act3"))checkCinderRival();
             }
             for (int i=0;i<8;i++) backgroundAndResume();
             Log.i("ScarQA", "Rapid lifecycle churn complete; checking Rosie assist");

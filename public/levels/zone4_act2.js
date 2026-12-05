@@ -86,7 +86,7 @@
     }
     E.Terrain.registerLevel('z4_act2', {
         title: 'Prism Gale Act 2', zone: 4, zoneName: 'CINDER CITY', act: 2,
-        isBossAct: false, nextStage: null, bgm: 'assets/prism_gale.wav',
+        isBossAct: false, nextStage: 'z4_act3', bgm: 'assets/prism_gale.wav',
         startX: 0, endX: 18000, deathY: 1450, probeY: -700,
         cameraMinY: -550, cameraMaxY: 950,
         spritePresentation: 'native', changingSkies: true,

@@ -51,7 +51,7 @@ test('every act frees its animal pair from badniks at 30, 60, and 144 Hz; monito
     const pairs = { palmtree: ['flicky', 'ricky'], z1_act2: ['flicky', 'becky'],
         z1_act3: ['cucky', 'micky'], z2_act1: ['flicky', 'ricky'], z2_act2: ['locky', 'wocky'],
         z2_act3: ['locky', 'wocky'], z3_act1: ['flicky', 'pocky'], z3_act2: ['flicky', 'pocky'], z3_act3: ['flicky', 'pocky'],
-        z4_act1: ['flicky', 'pocky'], z4_act2: ['flicky', 'pocky'] };
+        z4_act1: ['flicky', 'pocky'], z4_act2: ['flicky', 'pocky'], z4_act3: ['flicky', 'pocky'] };
     for (const stage of CAMPAIGN) for (const hz of [30, 60, 144]) {
         const { terrain, player } = fixture(stage);
         const enemy = terrain.enemies.find(en => en.kind === 'crab');

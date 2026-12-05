@@ -50,9 +50,10 @@ const report = { schema: 1, version: release.version, serial, passed, startedAt:
         'Phantom Guardian native swapping, original Sonic CD Rosey sprite and displayed name',
         'Cinder City fire warning, shield damage, checkpoint cleanup and complete native touch route',
         'Prism Gale native touch completion, frozen tornado during pause, protected fatal lift and checkpoint recovery',
+        'Cinder Rival native controller race, eight-hit duel, capsule completion, pause and arena retry',
         'pause/resume and rapid lifecycle churn', 'Rosie tag assist', 'activity recreation and persistent storage'],
     limitations: ['Android 15 emulator; physical phones, OS-level touch routing and Bluetooth controller hardware were not certified.'], log };
 fs.writeFileSync(path.join(root, 'output/qa/android-device.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(log);
-if (passed) for (const image of ['title', 'arena', 'mirage', 'neon', 'phantom', 'cinder-fire', 'cinder', 'prism', 'prism-lift']) run(['pull', '/sdcard/Android/data/' + release.applicationId + '/files/v' + release.version + '-android-' + image + '.png', path.join(root, 'output/qa/android-' + image + '.png')]);
+if (passed) for (const image of ['title', 'arena', 'mirage', 'neon', 'phantom', 'cinder-fire', 'cinder', 'prism', 'prism-lift', 'rival']) run(['pull', '/sdcard/Android/data/' + release.applicationId + '/files/v' + release.version + '-android-' + image + '.png', path.join(root, 'output/qa/android-' + image + '.png')]);
 process.exitCode = passed ? 0 : 1;

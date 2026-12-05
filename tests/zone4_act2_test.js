@@ -172,7 +172,7 @@ test('Act 1 sign/tally transitions into Act 2 with carryover; safe checkpoint su
         assert(run(g.player, 60, 1, { right: true }, () => cleared(g.terrain)));
         for (let i = 0; i < 1500 && g.stageName !== 'z4_act2'; i++) h.frame();
         assert.strictEqual(g.stageName, 'z4_act2'); assert(g.player.score > 15000 && g.player.lives === 5 && g.player.shield && !g.player.rings);
-        assert.strictEqual(g.getNextCampaignStage(), null); assert.strictEqual(g.player.fireExposure.frames, 0);
+        assert.strictEqual(g.getNextCampaignStage(), 'z4_act3'); assert.strictEqual(g.player.fireExposure.frames, 0);
         g.gotoCheckpoint(3); h.dispatchWindow('pagehide');
         const restored = createGameHarness({ search: '?nointro', storage });
         try { assert.strictEqual(restored.game.stageName, 'z4_act2'); assert.strictEqual(restored.game.cpIndex, 3); restored.game.player.update({}, 1 / 60); assert(restored.game.terrain.z4a2.chase.grace > 0); }

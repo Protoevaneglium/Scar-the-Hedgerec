@@ -39,6 +39,7 @@ jobs:
           npm run test:intro-browser
           npm run test:zone3-act3-browser
           npm run test:zone4-act1-browser
+          npm run test:zone4-act3-browser
           npm run test:render-performance-browser
       - name: Install WebKit on macOS
         if: runner.os == 'macOS'
@@ -56,4 +57,5 @@ jobs:
             output/qa/intro/
             output/qa/phantom-guardian/
             output/qa/cinder-city/
+            output/qa/cinder-rival/
             output/qa/render-performance/

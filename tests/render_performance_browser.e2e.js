@@ -45,19 +45,20 @@ async function main(){
             assert(result.p95Ms<1000/60,`${view.stage}/${view.cp}: p95 exceeds the 60 FPS submission budget: ${result.p95Ms}ms`);
         }
         report.activeChase=[];
-        for(const hz of [60,120]){
-            const result=await page.evaluate(async hz=>{
-                const g=sonicGame;g.loadStage('z4_act2',{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(1);g.paused=true;
-                g.terrain.z4a2.chase.grace=0;g.terrain.z4a2.chase.x=g.player.x-340;
+        for(const stage of ['z4_act2','z4_act3'])for(const hz of [60,120]){
+            const result=await page.evaluate(async({hz,stage})=>{
+                const g=sonicGame;g.loadStage(stage,{skipTitleCard:true,skipFade:true});g.gotoCheckpoint(1);g.paused=true;
+                if(stage==='z4_act2'){g.terrain.z4a2.chase.grace=0;g.terrain.z4a2.chase.x=g.player.x-340;}
+                else{g.terrain.boss.grace=0;g.terrain.boss.timer=1;}
                 const times=[],dt=1/hz,render=g.render;g.render=()=>{};
                 try{for(let i=0;i<hz*3;i++){
                     await new Promise(requestAnimationFrame);
                     const at=performance.now();g.player.update({right:true},dt);g.updateCamera(dt);render.call(g);
                     if(i>=hz)times.push(performance.now()-at);
                 }}finally{g.render=render;}
-                return{times,x:g.player.x,clock:g.terrain.z4a2.chase.clock};
-            },hz);
-            const sample={hz,...summary(result.times),x:result.x,clock:result.clock};report.activeChase.push(sample);
+                return{times,x:g.player.x,clock:g.terrain.clock};
+            },{hz,stage});
+            const sample={stage,hz,...summary(result.times),x:result.x,clock:result.clock};report.activeChase.push(sample);
             assert(sample.medianMs<1000/120,'active chase update/render has headroom for 120 Hz');
             assert(sample.p95Ms<1000/60,'active chase update/render stays within 60 Hz tail budget');
         }

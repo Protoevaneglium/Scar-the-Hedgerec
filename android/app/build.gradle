@@ -32,6 +32,7 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     androidResources { noCompress += ['mp4', 'mp3', 'wav'] }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/gameAssets').get().asFile
+    sourceSets.androidTest.assets.srcDir layout.buildDirectory.dir('generated/rivalTestAssets').get().asFile
     lint { abortOnError true }
 }
 tasks.register('stageGameAssets', Exec) {
@@ -42,6 +43,12 @@ tasks.register('stageGameAssets', Exec) {
     outputs.dir layout.buildDirectory.dir('generated/gameAssets')
 }
 tasks.named('preBuild').configure { dependsOn 'stageGameAssets' }
+// Reuse the input-only browser/simulation driver in the test APK, never in the game APK.
+tasks.register('stageRivalTestAssets', Copy) {
+    from(rootProject.file('../tests/helpers')) { include 'cinder_rival_controls.js' }
+    into layout.buildDirectory.dir('generated/rivalTestAssets')
+}
+tasks.configureEach { if (name == 'preReleaseAndroidTestBuild') dependsOn 'stageRivalTestAssets' }
 dependencies {
     implementation 'androidx.webkit:webkit:1.14.0'
     androidTestImplementation 'androidx.test:runner:1.6.2'

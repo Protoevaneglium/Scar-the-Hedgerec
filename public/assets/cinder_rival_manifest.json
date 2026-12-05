@@ -1,0 +1,254 @@
+{
+  "source": "assets/cinder_rival_source.png",
+  "sha256": "a268c75ac39316bc1373a71a7ad14d883e2c7f8bc5c875a8aa2b8abd4f68d90b",
+  "width": 697,
+  "height": 676,
+  "transparentColor": [
+    107,
+    109,
+    255
+  ],
+  "atlas": "assets/cinder_rival.png",
+  "frames": {
+    "idle": {
+      "sourceRect": {
+        "x": 7,
+        "y": 20,
+        "w": 30,
+        "h": 46
+      },
+      "atlasRect": {
+        "x": 2,
+        "y": 2,
+        "w": 30,
+        "h": 46
+      },
+      "pixelSha256": "7c0ce64fe85b89ecd2598d8612bd35a9d283ae0c1de7bffcd13860951bd7b2b3"
+    },
+    "ready": {
+      "sourceRect": {
+        "x": 175,
+        "y": 13,
+        "w": 29,
+        "h": 53
+      },
+      "atlasRect": {
+        "x": 36,
+        "y": 2,
+        "w": 29,
+        "h": 53
+      },
+      "pixelSha256": "af88c1e2e12db4ec537d2908d6833f9402fe0ef1f69e1f5aace8e6eac010b588"
+    },
+    "run0": {
+      "sourceRect": {
+        "x": 17,
+        "y": 105,
+        "w": 30,
+        "h": 40
+      },
+      "atlasRect": {
+        "x": 69,
+        "y": 2,
+        "w": 30,
+        "h": 40
+      },
+      "pixelSha256": "63ee6eca23e66fd5f00eb71f940d3efb47de5176f472579d0430d20d8142d0ab"
+    },
+    "run1": {
+      "sourceRect": {
+        "x": 47,
+        "y": 105,
+        "w": 46,
+        "h": 40
+      },
+      "atlasRect": {
+        "x": 103,
+        "y": 2,
+        "w": 46,
+        "h": 40
+      },
+      "pixelSha256": "a7c3775065a53176b73f9b0569da87c146c928b9930549b3960aef8e71181be1"
+    },
+    "run2": {
+      "sourceRect": {
+        "x": 95,
+        "y": 105,
+        "w": 46,
+        "h": 40
+      },
+      "atlasRect": {
+        "x": 153,
+        "y": 2,
+        "w": 46,
+        "h": 40
+      },
+      "pixelSha256": "a7c3775065a53176b73f9b0569da87c146c928b9930549b3960aef8e71181be1"
+    },
+    "run3": {
+      "sourceRect": {
+        "x": 142,
+        "y": 107,
+        "w": 39,
+        "h": 38
+      },
+      "atlasRect": {
+        "x": 203,
+        "y": 2,
+        "w": 39,
+        "h": 38
+      },
+      "pixelSha256": "6a63fdfb36ccef3b41faf75df523065a2dae067acd6676d5013d7e92d6ca9637"
+    },
+    "run4": {
+      "sourceRect": {
+        "x": 182,
+        "y": 105,
+        "w": 30,
+        "h": 40
+      },
+      "atlasRect": {
+        "x": 246,
+        "y": 2,
+        "w": 30,
+        "h": 40
+      },
+      "pixelSha256": "34dd7503a7a2a6b1120b1b77936c228bf9bd0e2740776960d83df5f60c2969fd"
+    },
+    "run5": {
+      "sourceRect": {
+        "x": 212,
+        "y": 105,
+        "w": 37,
+        "h": 40
+      },
+      "atlasRect": {
+        "x": 280,
+        "y": 2,
+        "w": 37,
+        "h": 40
+      },
+      "pixelSha256": "35f980b4f5ef0e37536bea8ff947b792c1c455fd5a7be8bf712595144d823905"
+    },
+    "dash0": {
+      "sourceRect": {
+        "x": 341,
+        "y": 108,
+        "w": 41,
+        "h": 38
+      },
+      "atlasRect": {
+        "x": 321,
+        "y": 2,
+        "w": 41,
+        "h": 38
+      },
+      "pixelSha256": "067aba547d09c794198ab7af8b08e2810d6bde505e4eafaa34d2c38840a254eb"
+    },
+    "dash1": {
+      "sourceRect": {
+        "x": 383,
+        "y": 108,
+        "w": 41,
+        "h": 38
+      },
+      "atlasRect": {
+        "x": 366,
+        "y": 2,
+        "w": 41,
+        "h": 38
+      },
+      "pixelSha256": "eea485ab29675cb3dc67e4cbf6fd084e19ac036e21953646cd9fb603337686b2"
+    },
+    "dash2": {
+      "sourceRect": {
+        "x": 425,
+        "y": 108,
+        "w": 41,
+        "h": 38
+      },
+      "atlasRect": {
+        "x": 411,
+        "y": 2,
+        "w": 41,
+        "h": 38
+      },
+      "pixelSha256": "97e0a335c157b79646adc0b2b0557fbaf7c14df5123663619204e65a30683de7"
+    },
+    "ball0": {
+      "sourceRect": {
+        "x": 14,
+        "y": 164,
+        "w": 32,
+        "h": 33
+      },
+      "atlasRect": {
+        "x": 456,
+        "y": 2,
+        "w": 32,
+        "h": 33
+      },
+      "pixelSha256": "2e0aa39ae8f4ac33bce50e12cf170e2af7ff97d0aabde88bdd9d2393263a6c05"
+    },
+    "ball1": {
+      "sourceRect": {
+        "x": 48,
+        "y": 164,
+        "w": 29,
+        "h": 33
+      },
+      "atlasRect": {
+        "x": 492,
+        "y": 2,
+        "w": 29,
+        "h": 33
+      },
+      "pixelSha256": "0d7cc119d3f99dc9a4db527822c19e35cae0a4fb50c743ff0b7afc4f6575be97"
+    },
+    "ball2": {
+      "sourceRect": {
+        "x": 79,
+        "y": 164,
+        "w": 32,
+        "h": 33
+      },
+      "atlasRect": {
+        "x": 525,
+        "y": 2,
+        "w": 32,
+        "h": 33
+      },
+      "pixelSha256": "2e0aa39ae8f4ac33bce50e12cf170e2af7ff97d0aabde88bdd9d2393263a6c05"
+    },
+    "hurt": {
+      "sourceRect": {
+        "x": 247,
+        "y": 440,
+        "w": 34,
+        "h": 49
+      },
+      "atlasRect": {
+        "x": 561,
+        "y": 2,
+        "w": 34,
+        "h": 49
+      },
+      "pixelSha256": "3c7e0612f272c126916cfdbdaf19a746641e98b5229e199443f8ab6810cc981e"
+    },
+    "brake": {
+      "sourceRect": {
+        "x": 296,
+        "y": 105,
+        "w": 39,
+        "h": 41
+      },
+      "atlasRect": {
+        "x": 599,
+        "y": 2,
+        "w": 39,
+        "h": 41
+      },
+      "pixelSha256": "d37fef09b4cd9617f1b8fb40cf88031b7e1fc94f3e4850472d313f373022f4c6"
+    }
+  }
+}
