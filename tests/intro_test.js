@@ -5,11 +5,12 @@ const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
-assert(/<video\b[^>]*id="intro-video"[^>]*poster="assets\/intro_boot\.png"/.test(html),
-    'the loading poster must show the SCAR boot logo before the opening video');
+assert(/<video\b[^>]*id="intro-video"[^>]*poster="assets\/scar_thumbnail\.png"/.test(html),
+    'the loading poster must show the app thumbnail before the opening video');
 assert(/class="intro-title-fallback"[^>]*src="assets\/intro_title\.png"/.test(html),
     'the title art stays available only as the existing media-failure fallback');
-assert(fs.statSync(path.join(__dirname, '../public/assets/intro_boot.png')).size > 0);
+assert(fs.statSync(path.join(__dirname, '../public/assets/scar_thumbnail.png')).size > 0);
+assert(html.includes('<p id="intro-credit">Made by Gavin and Travis Stange</p>'));
 const start = html.indexOf('function runIntro(onDone) {');
 const end = html.indexOf("window.addEventListener('DOMContentLoaded'", start);
 assert(start >= 0 && end > start);
@@ -39,7 +40,8 @@ function fixture(policy, search = '') {
         pause() { this.paused = true; },
     });
     const classes = new Set();
-    const wrap = { classList: { add(name) { classes.add(name); } }, remove() {} };
+    const wrap = { classList: { add(name) { classes.add(name); },
+        toggle(name, on) { if (on) classes.add(name); else classes.delete(name); } }, remove() {} };
     const sandbox = events({ URLSearchParams, location: { search }, INTRO_ACTIVE: true,
         document: { getElementById: id => id === 'intro-video' ? video : wrap },
         audio: { unlock() {}, playBGM() {} },
@@ -65,7 +67,12 @@ async function settle() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
     assert.deepStrictEqual(cold.plays, [{ muted: false }, { muted: true }]);
     assert(!cold.video.paused && cold.boots === 0, 'intro must start without any input');
     cold.video.currentTime = 1; cold.video.dispatch('timeupdate');
+    assert(!cold.classes.has('start-ready'), 'the logo sequence must not show the creator credit');
     assert(![...cold.timers.values()].some(t => t.delay === 8000), 'playing video must cancel the startup deadline');
+    cold.video.currentTime = 8.3; cold.video.dispatch('timeupdate');
+    assert(!cold.classes.has('start-ready'), 'the title animation must not reveal the credit before Start');
+    cold.video.currentTime = 8.4; cold.video.dispatch('timeupdate');
+    assert(cold.classes.has('start-ready'), 'the creator credit appears with the video Start prompt');
     cold.video.currentTime = 28; cold.video.dispatch('timeupdate'); cold.video.dispatch('ended');
     assert.strictEqual(cold.boots, 0, 'finishing the clip must hold the title instead of launching gameplay');
     assert(cold.video.paused && cold.sandbox.INTRO_ACTIVE);
@@ -91,6 +98,7 @@ async function settle() { for (let i = 0; i < 8; i++) await Promise.resolve(); }
     await settle();
     assert.strictEqual(blocked.boots, 0, 'media failure must not bypass Start');
     assert(blocked.classes.has('title-fallback'), 'unplayable media must show the original title art');
+    assert(blocked.classes.has('title-held'), 'fallback Start art must reveal the creator credit');
     startKey(blocked);
     assert.strictEqual(blocked.boots, 1);
     const stalled = fixture(() => 'pending');

@@ -1,6 +1,6 @@
 {
   "name": "scar-the-hedgerec",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "description": "Scar the Hedgerec \u2014 A high-speed 16-bit retro platformer with 360-degree loop and slope physics (Windows, Linux, macOS, Termux/Android)",
   "main": "server.js",
   "bin": {

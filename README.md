@@ -4,7 +4,9 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.12](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.12/scar-the-hedgerec-v0.0.12.apk)** — all twelve acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.13](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.13/scar-the-hedgerec-v0.0.13.apk)** — all twelve acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**v0.0.13 — Startup presentation:** The app thumbnail appears while loading, followed by the SCAR mock-SEGA sequence and title screen. “Made by Gavin and Travis Stange” appears with the Start prompt.
 
 **v0.0.12 — Cinder Rival (Zone 4 Act 3):** Race through burning expressways and colorful glass gardens against the supplied-sprite rival. Warned speed boosts and locked-target homing attacks lead into an eight-hit waterfront duel, a dedicated boss checkpoint and the shared animal rescue. Flat Genesis sprites and original 176 BPM music. Play at `/?stage=z4_act3&nointro`, or clear Prism Gale.
 

@@ -25,7 +25,8 @@ function setButton(controller, index, down) {
 function fixture(options = {}) {
     let serial = 0, boots = 0, removed = 0, unlocks = 0, focused = true;
     const frames = new Map(), timers = new Map(), classes = new Set();
-    const wrap = { classList: { add: value => classes.add(value) }, remove: () => removed++ };
+    const wrap = { classList: { add: value => classes.add(value),
+        toggle: (value, on) => on ? classes.add(value) : classes.delete(value) }, remove: () => removed++ };
     const video = eventTarget({ paused: true, currentTime: 0,
         pause() { this.paused = true; },
         play() {

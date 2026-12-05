@@ -1,6 +1,6 @@
-# Android v0.0.12
+# Android v0.0.13
 
-[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.12/scar-the-hedgerec-v0.0.12.apk).
+[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.13/scar-the-hedgerec-v0.0.13.apk).
 
 The cyan-and-green Android launcher icon uses Scar’s game sprite and the title “Scar the Hedgrec”. The full thumbnail is also available in `public/assets/scar_thumbnail.png`; generation prompts are recorded in `ARTWORK.json`.
 
@@ -9,6 +9,10 @@ The APK includes all twelve campaign acts, the intro, music, voices and sprite s
 The current act and checkpoint are saved automatically. After a reload, renderer retry or app recreation, pressing Start continues from that safe checkpoint. Score, lives and shield are retained; rings, act time and temporary power-ups restart. Completed acts remain completed even if the app restarts during the sign or results tally. Existing v0.0.1 visited acts migrate on update.
 
 Switching away pauses the game and audio. Returning shows Resume; held inputs cannot skip that screen. Android Back closes Rosey's conversation, then pauses gameplay; pressing Back while paused offers Exit. The host preserves local progress and provides Retry if the WebView renderer stops.
+
+## New in v0.0.13
+
+Launching the app shows its thumbnail while the intro loads, followed by the SCAR mock-SEGA sequence and title screen. “Made by Gavin and Travis Stange” stays hidden until the Start prompt appears. The existing application ID and release signing key preserve update compatibility and saved progress.
 
 ## New in v0.0.12
 

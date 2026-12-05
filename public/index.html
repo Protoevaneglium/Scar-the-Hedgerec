@@ -52,10 +52,10 @@
 </div>
 
 <div id="intro">
-    <video id="intro-video" src="assets/intro.mp4" poster="assets/intro_boot.png" playsinline preload="auto" autoplay></video>
+    <video id="intro-video" src="assets/intro.mp4" poster="assets/scar_thumbnail.png" playsinline preload="auto" autoplay></video>
     <img class="intro-title-fallback" src="assets/intro_title.png" alt="Scar the Hedgerec — Press Enter to start">
     <p id="intro-controller-hint" hidden></p>
-    <p id="intro-credit">by Gavin and Travis Stange</p>
+    <p id="intro-credit">Made by Gavin and Travis Stange</p>
 </div>
 
 <audio id="bgm" src="assets/level1.mp3" loop preload="auto"></audio>
@@ -4085,6 +4085,8 @@ function runIntro(onDone) {
     const onEnded = () => holdTitle();
     const onError = () => holdTitle(true);
     const onTimeUpdate = () => {
+        // The baked-in Start prompt first appears at 8.4s, before the title hold.
+        if (!finished && wrap) wrap.classList.toggle('start-ready', vid.currentTime >= 8.4);
         if (vid.currentTime > 0 && startupTimer !== null) {
             clearTimeout(startupTimer); startupTimer = null;
         }

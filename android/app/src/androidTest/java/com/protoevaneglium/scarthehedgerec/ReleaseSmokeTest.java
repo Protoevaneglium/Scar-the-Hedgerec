@@ -194,10 +194,10 @@ public final class ReleaseSmokeTest {
     }
     private void startGame() throws Exception {
         until("window.ScarHost && document.getElementById('intro-video')");
-        assertEquals("true", js("document.getElementById('intro-video').poster.endsWith('/assets/intro_boot.png')"));
+        assertEquals("true", js("document.getElementById('intro-video').poster.endsWith('/assets/scar_thumbnail.png')"));
         js("document.getElementById('intro-video').dispatchEvent(new Event('error'));true");
         until("getComputedStyle(document.getElementById('intro-credit')).display!=='none'");
-        assertEquals("\"by Gavin and Travis Stange\"", js("document.getElementById('intro-credit').textContent"));
+        assertEquals("\"Made by Gavin and Travis Stange\"", js("document.getElementById('intro-credit').textContent"));
         until("document.querySelector('.intro-title-fallback').naturalWidth>0");
         js("window.__painted=false;requestAnimationFrame(()=>requestAnimationFrame(()=>window.__painted=true));true"); until("window.__painted");
         SystemClock.sleep(500);

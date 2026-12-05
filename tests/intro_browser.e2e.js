@@ -1,4 +1,4 @@
-/** Cold media loads must show the SCAR boot logo before the title screen. */
+/** Cold media loads show the thumbnail; creator credits wait for the Start prompt. */
 'use strict';
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const sharp = require('sharp'), { chromium } = require('playwright');
@@ -21,35 +21,53 @@ async function main() {
         page.on('pageerror', error => report.errors.push(String(error)));
         const url = `http://127.0.0.1:${server.address().port}/`;
         await page.goto(url, { waitUntil: 'domcontentloaded' });
-        await page.waitForFunction(() => document.querySelector('video').poster.endsWith('/intro_boot.png'));
+        await page.waitForFunction(() => document.querySelector('video').poster.endsWith('/scar_thumbnail.png'));
         // Decode the same poster separately so the comparison cannot race image loading.
         await page.evaluate(async () => { const im = new Image(); im.src = document.querySelector('video').poster; await im.decode(); });
         assert(await page.evaluate(() => {
             const video = document.querySelector('video');
             return video.readyState === 0 && video.currentTime === 0 && window.INTRO_ACTIVE
-                && !window.sonicGame && getComputedStyle(document.querySelector('.intro-title-fallback')).display === 'none';
+                && !window.sonicGame && getComputedStyle(document.querySelector('.intro-title-fallback')).display === 'none'
+                && getComputedStyle(document.getElementById('intro-credit')).display === 'none';
         }));
-        const shot = await page.screenshot({ path: path.join(output, 'cold-boot-logo.png') });
-        report.screenshots.push('cold-boot-logo.png');
+        const shot = await page.screenshot({ path: path.join(output, 'cold-boot-thumbnail.png') });
+        report.screenshots.push('cold-boot-thumbnail.png');
         const expected = await sharp({ create: { width: 960, height: 640, channels: 3, background: '#000' } })
-            .composite([{ input: await sharp('public/assets/intro_boot.png').resize(960, 540).png().toBuffer(), left: 0, top: 50 }])
+            .composite([{ input: await sharp('public/assets/scar_thumbnail.png').resize(640, 640).png().toBuffer(), left: 160, top: 0 }])
             .removeAlpha().raw().toBuffer();
         const actual = await sharp(shot).removeAlpha().raw().toBuffer();
         let difference = 0;
-        // Exclude the creator credit at the bottom, which overlays the video.
-        for (let i = 0; i < 960 * 600 * 3; i++) difference += Math.abs(actual[i] - expected[i]);
-        assert(difference / (960 * 600 * 3) < 3, 'the actual cold-load paint must match the SCAR logo poster');
-        report.checks.push('delayed MP4: first visible screen is the SCAR logo, with no title art or gameplay');
+        for (let i = 0; i < actual.length; i++) difference += Math.abs(actual[i] - expected[i]);
+        assert(difference / actual.length < 3, 'the entire cold-load paint must match the thumbnail without a creator credit');
+        report.checks.push('delayed MP4: first visible screen is the thumbnail, with no credit, title art or gameplay');
 
         releaseMedia();
         await page.waitForFunction(() => document.querySelector('video').currentTime > .5);
         assert(await page.evaluate(() => window.INTRO_ACTIVE && !window.sonicGame));
+        const seek = async time => page.evaluate(async time => {
+            const video = document.querySelector('video'); video.pause();
+            await new Promise(resolve => { video.addEventListener('seeked', resolve, { once: true }); video.currentTime = time; });
+        }, time);
+        const creditVisible = () => page.locator('#intro-credit').isVisible();
+        await seek(1);
+        assert(!await creditVisible(), 'SCAR mock-SEGA sequence has no creator credit');
+        await page.screenshot({ path: path.join(output, 'scar-logo-sequence.png') });
+        report.screenshots.push('scar-logo-sequence.png');
+        await seek(8.3);
+        assert(!await creditVisible(), 'the credit stays hidden before the Start prompt');
+        await seek(8.4);
+        assert(await creditVisible(), 'the credit appears when the Start prompt enters');
+        assert.strictEqual(await page.locator('#intro-credit').textContent(), 'Made by Gavin and Travis Stange');
+        await page.screenshot({ path: path.join(output, 'start-prompt-credit.png') });
+        report.screenshots.push('start-prompt-credit.png');
+        report.checks.push('creator credit is hidden during loading/logo/title animation and appears with Start');
         await page.evaluate(async () => {
             const video = document.querySelector('video'); video.pause();
             await new Promise(resolve => { video.addEventListener('seeked', resolve, { once: true }); video.currentTime = 28; });
         });
         await page.waitForFunction(() => document.getElementById('intro').classList.contains('title-held'));
         assert(await page.evaluate(() => window.INTRO_ACTIVE && !window.sonicGame));
+        assert(await creditVisible(), 'the held title keeps its creator credit');
         await page.screenshot({ path: path.join(output, 'title-after-opening.png') });
         report.screenshots.push('title-after-opening.png');
         await page.keyboard.press('Enter');
@@ -68,6 +86,7 @@ async function main() {
         await page.goto(url);
         await page.waitForFunction(() => document.getElementById('intro').classList.contains('title-fallback'));
         assert(await page.evaluate(() => !window.sonicGame && getComputedStyle(document.querySelector('.intro-title-fallback')).display !== 'none'));
+        assert(await creditVisible(), 'media-failure title shows Start and its creator credit together');
         await page.keyboard.press('Enter');
         await page.waitForFunction(() => window.sonicGame && !window.INTRO_ACTIVE);
         report.checks.push('unavailable video retains the title fallback and manual Start gate');
