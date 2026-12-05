@@ -185,6 +185,9 @@ public final class ReleaseSmokeTest {
         controllerKey(KeyEvent.KEYCODE_BUTTON_A,true);until("window.sonicGame.rosieConversationView().revision!=="+revision);
         controllerKey(KeyEvent.KEYCODE_BUTTON_A,false);until("window.sonicGame.input.gamepadActive");
         controllerKey(KeyEvent.KEYCODE_BUTTON_B,true);until("!window.sonicGame.rosieConversationView().open");controllerKey(KeyEvent.KEYCODE_BUTTON_B,false);
+        // Mode changes intentionally require a neutral sample. The dialogue's
+        // close callback can precede the next gamepad poll on a busy WebView.
+        controllerAxes(0,0,0,0);until("window.sonicGame.input.gamepadMode==='play' && window.sonicGame.input.gamepadActive");
         controllerAxes(1,0,0,0);until("window.sonicGame.input.right");
         onMain(activity -> activity.getControllerInput().onInputDeviceRemoved(9001));until("!window.sonicGame.input.right && !window.sonicGame.input.gamepadConnected");
         Log.i("ScarQA","Native Xbox/controller checks passed");
