@@ -166,7 +166,8 @@ function createGameHarness(options = {}) {
     sandbox.window = sandbox;
     vm.createContext(sandbox);
     const evaluate = source => vm.runInContext(source, sandbox, { timeout: 10000 });
-    const load = file => vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), sandbox, { filename: file, timeout: 10000 });
+    const readScript = options.readScript || (file => fs.readFileSync(path.join(root, file), 'utf8'));
+    const load = file => vm.runInContext(readScript(file), sandbox, { filename: file, timeout: 10000 });
     const html = options.htmlSource === undefined ? fs.readFileSync(path.join(root, 'public/index.html'), 'utf8') : options.htmlSource;
     // Test the same modules and registration order as the shipped page, including new acts.
     for (const match of html.matchAll(/<script src="([^"]+)"/g)) load('public/' + match[1]);

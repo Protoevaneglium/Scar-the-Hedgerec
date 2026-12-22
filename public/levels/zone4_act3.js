@@ -6,7 +6,7 @@
     const art = (name, ...args) => root.CinderRivalArt?.[name]?.(...args);
     const rise = (p, w, dy) => p.ease(w / 2, 0, 2 * dy / w).ease(w / 2, 2 * dy / w, 0);
     E.Terrain.registerLevel('z4_act3', {
-        title: 'Cinder Rival Act 3', zone: 4, zoneName: 'CINDER CITY', act: 3, isBossAct: true, nextStage: null,
+        title: 'Cinder Rival Act 3', zone: 4, zoneName: 'CINDER CITY', act: 3, isBossAct: true, nextStage: 'z5_act1',
         bgm: 'assets/cinder_rival.wav', startX: 0, endX: 11200, deathY: 1200, probeY: -500,
         cameraMinY: -300, cameraMaxY: 650, spritePresentation: 'native', changingSkies: true,
         animalZone: 'ehz', animalTypes: ['flicky', 'pocky'],

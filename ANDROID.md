@@ -1,14 +1,18 @@
-# Android v0.0.13
+# Android v0.0.14
 
-[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.13/scar-the-hedgerec-v0.0.13.apk).
+[Download the signed APK](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.14/scar-the-hedgerec-v0.0.14.apk).
 
 The cyan-and-green Android launcher icon uses Scar’s game sprite and the title “Scar the Hedgrec”. The full thumbnail is also available in `public/assets/scar_thumbnail.png`; generation prompts are recorded in `ARTWORK.json`.
 
-The APK includes all twelve campaign acts, the intro, music, voices and sprite sheets. It runs offline on Android 8.0/API 26 or newer and uses the device's Android System WebView. Touch controls support simultaneous movement and jumping. Xbox/gamepad input accepts native Android button keys, left-stick axes and both D-pad key/hat forms, then feeds the same standard controller controls as the browser version. Native events take precedence over duplicate WebView input. Device removal releases held controls, and returning with held controls requires release before rearming. This follows Android's [controller input guidance](https://developer.android.com/games/sdk/game-controller/controller-input).
+The APK includes all fourteen campaign acts, the intro, music, voices and sprite sheets. It runs offline on Android 8.0/API 26 or newer and uses the device's Android System WebView. Touch controls support simultaneous movement and jumping. Xbox/gamepad input accepts native Android button keys, left-stick axes and both D-pad key/hat forms, then feeds the same standard controller controls as the browser version. Native events take precedence over duplicate WebView input. Device removal releases held controls, and returning with held controls requires release before rearming. This follows Android's [controller input guidance](https://developer.android.com/games/sdk/game-controller/controller-input).
 
 The current act and checkpoint are saved automatically. After a reload, renderer retry or app recreation, pressing Start continues from that safe checkpoint. Score, lives and shield are retained; rings, act time and temporary power-ups restart. Completed acts remain completed even if the app restarts during the sign or results tally. Existing v0.0.1 visited acts migrate on update.
 
 Switching away pauses the game and audio. Returning shows Resume; held inputs cannot skip that screen. Android Back closes Rosey's conversation, then pauses gameplay; pressing Back while paused offers Exit. The host preserves local progress and provides Retry if the WebView renderer stops.
+
+## New in v0.0.14
+
+Clear Cinder Rival to enter Magma Coil. Outrun rising lava, then cross three 3D ice passages in Frozen Peak with Scar and Rosey in their original 2D sprites. Six cubes invert the playfield for 20 seconds each. Switch characters with E or the on-screen button and keep your momentum and power-ups.
 
 ## New in v0.0.13
 
@@ -30,7 +34,7 @@ Fixes Prism Gale's fire tornado: continuous speed-aware pursuit keeps the actual
 
 Prism Gale adds Zone 4 Act 2: a colorful waterfront escape with flat Genesis-style art, Frutiger Aero garden towers and glass, three upper routes over a continuous lower promenade, six checkpoints, an aquarium treasury and original music. A fire tornado pursues Scar; warned fireballs and flying debris cause ordinary damage and launch him backward. The outer wind can be escaped, while inner capture lifts him to a fatal crown. A water curtain ends pursuit before the normal signpost. Cinder City Act 1 now leads into this act.
 
-The Android smoke suite covers all twelve acts and adds native touch completion, tornado pause, protected capture, fatal lift and checkpoint recovery for Prism Gale. This update retains the application ID and established release signing key so it can install over the previous APK and preserve saved progress.
+The Android smoke suite covers all fourteen acts and adds native touch completion, tornado pause, protected capture, fatal lift and checkpoint recovery for Prism Gale. This update retains the application ID and established release signing key so it can install over the previous APK and preserve saved progress.
 
 ## New in v0.0.9
 

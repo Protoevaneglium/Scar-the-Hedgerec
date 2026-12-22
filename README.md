@@ -4,7 +4,9 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.13](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.13/scar-the-hedgerec-v0.0.13.apk)** — all twelve acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.14](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.14/scar-the-hedgerec-v0.0.14.apk)** — all fourteen acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**v0.0.14 — Zone 5** Clear Cinder Rival to enter Magma Coil. Outrun rising lava, then cross three 3D ice passages in Frozen Peak with Scar and Rosey in their original 2D sprites. Six cubes invert the playfield for 20 seconds each. Switch characters with E or the on-screen button and keep your momentum and power-ups.
 
 **v0.0.13 — Startup presentation:** The app thumbnail appears while loading, followed by the SCAR mock-SEGA sequence and title screen. “Made by Gavin and Travis Stange” appears with the Start prompt.
 
@@ -22,7 +24,9 @@
 
 Underwater, **tap Jump repeatedly to rise**; holding Jump supplies one stroke. **Hold S / Down near the surface to swim on your back**, steer with Left/Right, release to sink or Jump to leave the water. Air lasts 30 seconds; surface or collect a large vent bubble to refill it. Dry checkpoints sit between reservoirs.
 
-Rosey follows you throughout Neon Labyrinth and Phantom Guardian. Press **E** or click **Play Rosey** to control her while Scar follows as the NPC; press E again to return to Scar. Both use the same running, jumping, rolling and swimming controls. Switching keeps your position, momentum, rings, lives, shield, power-ups and remaining air. The pair reunites at checkpoints, and your selected character is remembered when resuming the act. Rosey uses her original Sonic CD sprite everywhere she appears.
+**Zone 5 Act 2 — Frozen Peak.** Clear Magma Coil or open `/?stage=z5_act2&nointro` on the local game server. Follow the white snow edge through the mountains, Crystal Hollow and three 3D ice passages. Jump along the first ring arc to try an inversion cube. It reverses the playfield colors for 20 seconds of play. Collect another to refresh the countdown. Try the second spring in Mirror Vault for a route to the giant ring. The act plays the supplied “Frozen Peak Sprint” track.
+
+Scar and Rosey are playable in Neon Labyrinth, Phantom Guardian, Magma Coil, Frozen Peak and every new act, including boss fights. Press **E** or use **Play Rosey** / **Play Scar** to switch in place. The other character follows. Both use the same controls. Switching keeps your momentum, rings, lives, shield, power-ups and air. Your choice carries through checkpoints, retries and saves. Rosey keeps her original sprite as both player and follower.
 
 **Zone 3 Act 3 — Phantom Guardian:** Knock the Guardian into sand, strike his giant form to expose the Phantom Ruby, then attack the core. Includes Scar/Rosey switching, cel-shaded scenery and boss forms, and the shared animal-capsule rescue. The opening now shows the SCAR boot logo before the title screen, including while the video loads.
 
@@ -226,6 +230,7 @@ Design research: [SEGA's Superstars manual](https://manual.sega.jp/sonicsupersta
 | **Down (▼)** + **Space / Z / X / C / JUMP** | Charge Spin Dash (Release **Down** to launch) |
 | **Mid-Air Hold JUMP** | Charge Mid-Air Drop Dash (hold while airborne to blast forward on landing) |
 | **Space / Z / X / C** or Touch **JUMP** | Jump (Release early for short hop; fast-forwards Act Clear tally) |
+| **E** or **Play Rosey** / **Play Scar** | Switch between Scar and Rosey in place in acts with both playable characters. |
 | **C** near Rosey, or **Talk to Rosey** | Open / leave a branching conversation; **1 / 2 / 3** or click a reply to answer; **Esc** leaves. C remains Jump away from Rosey. |
 | **1 – 7** (or Top-Bar **Checkpoint** button) | Warp to Stage Checkpoints |
 | **T** (or Top-Bar **Time** button) | Cycle Time Era (*Good Future* / *Present* / *Past*) |

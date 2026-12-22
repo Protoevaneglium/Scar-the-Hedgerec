@@ -41,6 +41,7 @@
         zoneName: 'NEW ZONE',
         act: 3,
         isBossAct: true,
+        companion: 'rosie',      // Required in boss acts too. E swaps Scar and Rosey in place.
         spritePresentation: 'volume', // Shared sprite-derived 2.5D, with the same 2D collisions.
         changingSkies: true,
         bgm: null, // e.g. 'assets/boss_theme.mp3'

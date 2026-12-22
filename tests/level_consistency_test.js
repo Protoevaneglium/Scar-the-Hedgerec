@@ -46,6 +46,31 @@ function snapshot(terrain) {
 }
 
 console.log('\nShared level formula (' + campaign.length + ' campaign acts)');
+test('every new normal and boss act includes original Rosey and E switching', () => {
+    const legacy = new Set(['palmtree', 'z1_act2', 'z1_act3', 'z2_act1', 'z2_act2', 'z2_act3',
+        'z3_act1', 'z4_act1', 'z4_act2', 'z4_act3']);
+    const h = createGameHarness();
+    try {
+        const g = h.game, engine = h.sandbox.SonicEngine;
+        // Exercise both a hand-written registration and an old blank template.
+        engine.Terrain.registerLevel('future_act', { zone: 99, act: 1 });
+        engine.Terrain.registerLevel('future_boss', { zone: 99, act: 3, isBossAct: true, companion: null });
+        assert(h.sandbox.RosieArt.loaded && h.sandbox.RosieArt.source === 'assets/rosie.png');
+        for (const stage of [...campaign, 'future_act', 'future_boss']) {
+            if (legacy.has(stage)) continue;
+            g.loadStage(stage, { skipTitleCard: true, skipFade: true });
+            const p = g.player;
+            assert.strictEqual(p.companion?.character, 'rosie', stage);
+            for (const character of ['rosie', 'scar']) {
+                h.dispatchWindow('keydown', { code: 'KeyE', repeat: false });
+                h.frame();
+                h.dispatchWindow('keyup', { code: 'KeyE' });
+                assert.strictEqual(p.character, character, stage);
+                assert.strictEqual(p.companion.character, character === 'rosie' ? 'scar' : 'rosie', stage);
+            }
+        }
+    } finally { h.dispose(); }
+});
 test('every campaign act has the foundation, explicit enemy species and a matching finish', () => {
     for (const stage of campaign) {
         const { terrain } = fixture(stage);

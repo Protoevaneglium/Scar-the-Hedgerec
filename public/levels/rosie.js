@@ -40,6 +40,15 @@
     const source = 'assets/rosie.png';
     if (root && typeof root.Image === 'function') {
         const sheet = new root.Image();
+        // The bundled PNG is byte-identical to the original and readable
+        // under file: as well as HTTP. Retry the standalone asset once if
+        // the browser blocks data URLs or cannot decode the bundled copy.
+        let bundled = !!root.RosieLocalSheet;
+        function retrySource() {
+            if (!bundled) { failed = true; return; }
+            bundled = false;
+            sheet.src = source;
+        }
         sheet.onload = function () {
             try {
                 const canvas = root.document.createElement('canvas');
@@ -54,10 +63,10 @@
                 }
                 ctx.putImageData(pixels, 0, 0);
                 atlas = canvas; ready = true;
-            } catch (_) { failed = true; }
+            } catch (_) { retrySource(); }
         };
-        sheet.onerror = function () { failed = true; };
-        sheet.src = source;
+        sheet.onerror = retrySource;
+        sheet.src = root.RosieLocalSheet || source;
     }
 
     // A small pixel silhouette keeps the endpoint visible if the supplied PNG

@@ -51,7 +51,7 @@ const entries = readEntries(fs.readFileSync(path.join(root, 'public/downloads/sc
 console.log('\nDownloadable starter integrity');
 for (const required of ['server.js', 'public/sonic-engine.js', 'public/css/game-ui.css', 'public/js/modern-hud.js',
     'public/assets/palmtree_objects.png', 'public/assets/animals.png', 'public/assets/enemies.png',
-    'public/js/rosie-art.js', 'public/assets/rosie.png']) {
+    'public/js/rosie-art.js', 'public/js/rosie-local.js', 'public/assets/rosie.png']) {
     assert(entries.has(required), `starter must include ${required}`);
 }
 // Compare every copied payload to current source, allowing only its intended EOL
@@ -77,12 +77,39 @@ for (const name of ['level_template.js', 'boss_act_template.js', 'LEVEL_CORE_BLU
     assertCanonical(name, downloaded);
 }
 const html = entries.get('public/index.html').data.toString();
+for (const protocol of ['file:', 'http:', 'https:']) {
+    const local = { window: { location: { protocol } } };
+    require('vm').runInNewContext(entries.get('public/js/rosie-local.js').data.toString(), local);
+    assert.strictEqual(local.window.RosieLocalSheet, 'data:image/png;base64,' + entries.get('public/assets/rosie.png').data.toString('base64'));
+}
+assert(html.includes('src="js/rosie-local.js"') && html.indexOf('js/rosie-local.js') < html.indexOf('js/rosie-art.js'));
 for (const match of html.matchAll(/<script src="([^"]+)"/g)) assert(entries.has('public/' + match[1]), `missing starter script ${match[1]}`);
 for (const match of html.matchAll(/\w+: '(assets\/(?:sfx\/)?[^']+\.wav)'/g)) {
     assert(entries.has('public/' + match[1]), `missing starter sound ${match[1]}`);
 }
 assert(!html.includes('<div id="intro">'), 'the blank starter must not depend on the campaign cinematic');
 assert(html.includes('window.DEFAULT_STAGE = "template"'));
+// Boot the archived scripts, including the starter's own Rosey renderer.
+const h = require('./helpers/game_harness').createGameHarness({
+    htmlSource: html, stage: 'template', readScript: file => entries.get(file).data.toString('utf8'),
+});
+try {
+    const g = h.game;
+    assert(h.sandbox.RosieArt.loaded && h.sandbox.RosieArt.source === 'assets/rosie.png');
+    for (const stage of ['template', 'boss_template']) {
+        g.loadStage(stage, { skipTitleCard: true, skipFade: true });
+        assert.strictEqual(g.player.companion?.character, 'rosie', stage);
+        h.dispatchWindow('keydown', { code: 'KeyE', repeat: false });
+        h.frame();
+        h.dispatchWindow('keyup', { code: 'KeyE' });
+        assert.strictEqual(g.player.character, 'rosie', stage);
+        assert.strictEqual(g.player.companion.character, 'scar', stage);
+        assert.strictEqual(h.elements.get('btn-swap').hidden, false);
+    }
+    g.loadStage('template', { carryover: true, skipTitleCard: true, skipFade: true });
+    assert.strictEqual(g.player.character, 'rosie', 'Rosey stays selected across act transitions');
+    console.log('  ✓ both archived templates load original Rosey and switch with E');
+} finally { h.dispose(); }
 
 // Exercise the real complete builder with isolated checkouts. File creation
 // order and all text line endings differ; binary inputs stay byte-for-byte equal.

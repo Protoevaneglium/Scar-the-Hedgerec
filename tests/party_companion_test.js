@@ -1,7 +1,9 @@
 'use strict';
 const assert=require('assert');
 const E=require('../public/sonic-engine');
-require('../public/levels/zone3_act2');
+const html=require('fs').readFileSync(require.resolve('../public/index.html'),'utf8');
+for(const match of html.matchAll(/<script src="(levels\/[^"]+)"/g))require('../public/'+match[1]);
+const partyStages=Object.keys(E.Terrain.LEVELS).filter(id=>E.Terrain.LEVELS[id].companion==='rosie');
 const {createGameHarness}=require('./helpers/game_harness');
 const test=(name,fn)=>{fn();console.log('  PASS '+name);};
 const fixture=()=>{const t=new E.Terrain('z3_act2');return {t,p:new E.Player(t)};};
@@ -9,8 +11,14 @@ const controls=(p,i,hz)=>{const jump=p.inWater&&i%Math.round(hz*.24)===0;return 
 const resources=p=>JSON.stringify([p.x,p.y,p.xsp,p.ysp,p.gsp,p.angle,p.state,p.curled,p.rings,p.score,p.lives,
     p.shield,p.invulnTimer,p.invincTimer,p.shoesTimer,p.airRemaining,p.surfaceSwimming,p.dropDashReady,p.dropDashCharging,p.dropDashCharge]);
 console.log('\nScar / Rosie shared party and E swapping');
+test('the supplied Rosey sheet stays intact, including the original credit panel',()=>{
+    const bytes=require('fs').readFileSync(require.resolve('../public/assets/rosie.png'));
+    assert.strictEqual(require('crypto').createHash('sha256').update(bytes).digest('hex'),
+        '89c38baf72885d5c3c84b61d03d5089abbde5c7e8de6a1a104b92f12a9a6c6cc');
+});
 test('every level appearance renders Rosey from the same original Sonic CD sheet',()=>{
-    for(const stage of ['z2_act2','z2_act3','z3_act2','z3_act3']){
+    for(const id of ['z3_act2','z3_act3','z5_act1','z5_act2'])assert(partyStages.includes(id),id+' needs Rosey');
+    for(const stage of ['z2_act2','z2_act3',...partyStages]){
         const h=createGameHarness({stage}),g=h.game,art=h.sandbox.RosieArt;
         let nativeDraws=0;
         try{
@@ -41,8 +49,8 @@ test('every level appearance renders Rosey from the same original Sonic CD sheet
     }
 });
 
-test('Acts 2 and 3 use Rosie original frames as both follower and playable character',()=>{
-    for(const stage of ['z3_act2','z3_act3']){
+test('all companion acts keep the original Rosey frames through jumps, rolls and swaps',()=>{
+    for(const stage of partyStages){
         const h=createGameHarness({stage}),g=h.game,calls=[];
         let rollingGradients=0;
         const ctx=new Proxy(h.ctx,{get(target,key){
@@ -67,8 +75,17 @@ test('Acts 2 and 3 use Rosie original frames as both follower and playable chara
                     assert.strictEqual(typeof calls[0][0].getContext,'function','draw the keyed original sprite canvas');
                     assert.deepStrictEqual(calls[0].slice(1,5),[frame.x,frame.y,frame.w,frame.h]);
                 }
-                rollingGradients=0;ctx.save();g.drawBall(ctx,actor);ctx.restore();
-                assert.strictEqual(rollingGradients,1,'Rosie keeps her original rolling appearance in cel acts');
+                for(const state of ['AIRBORNE','ROLLING','SPINDASH']){
+                    actor.state=h.sandbox.SonicEngine.STATE[state];actor.curled=true;
+                    if(actor.isCompanion)actor.grounded=state!=='AIRBORNE';
+                    calls.length=0;rollingGradients=0;g.drawPlayer(ctx,actor);
+                    const f=h.sandbox.RosieArt.getFrame('hop',0);
+                    assert.strictEqual(calls.length,1,stage+' '+state+' must draw Rosey');
+                    assert.strictEqual(typeof calls[0][0].getContext,'function');
+                    assert.deepStrictEqual(calls[0].slice(1,5),[f.x,f.y,f.w,f.h]);
+                    const def=g.terrain.levelDef;
+                    assert.strictEqual(rollingGradients,(def.playerPresentation??def.spritePresentation)==='volume'?1:0);
+                }
             }
         }finally{h.dispose();}
     }

@@ -70,6 +70,7 @@
 <script src="levels/kitt_boss.js"></script>
 <script src="levels/zone1_act3.js"></script>
 <script src="levels/zone2_act1.js"></script>
+<script src="js/rosie-local.js"></script>
 <script src="levels/rosie.js"></script>
 <script src="levels/rosie_npc.js"></script>
 <script src="levels/rosie_dialogue.js"></script>
@@ -95,6 +96,10 @@
 <script src="levels/cinder_rival_boss.js"></script>
 <script src="levels/zone4_act3_art.js"></script>
 <script src="levels/zone4_act3.js"></script>
+<script src="levels/zone5_act1_art.js"></script>
+<script src="levels/zone5_act1.js"></script>
+<script src="levels/zone5_act2_art.js"></script>
+<script src="levels/zone5_act2.js"></script>
 <script>
 'use strict';
 const { PHYS, HITBOX, STATE, Terrain, Player, MODE_FRAMES, PALMTREE_SPRITES, toDeg, TAU } = window.SonicEngine;
@@ -1173,6 +1178,12 @@ class Game {
             guardianCoreHit: () => { audio.shatter(); audio.bossNote(); },
             missileReflect: () => audio.spinner(),
             lavaIgnite: () => audio.lavaIgnite(),
+            magmaRumble: () => audio.tone('sawtooth', 68, 29, .45, .045),
+            inversionCube: () => {
+                audio.tone('triangle', 659, 659, .13, .12);
+                audio.tone('triangle', 988, 988, .17, .10, .07);
+                audio.tone('sine', 1976, 1318, .38, .09, .14);
+            },
             heatWarning: () => audio.heatWarning(),
             thermalVent: (_vent, p) => { audio.thermalUpdraft(); this.dust(p, 12, -p.facing, 3.8, '#9fffe0'); },
             marbleSlide: (_data, p) => { audio.roll(); this.dust(p, 6, -p.facing, 3, '#ffd870'); },
@@ -1827,6 +1838,7 @@ class Game {
         const playerInput = (stageCleared || finishing || rescuing || this.player.gameOver)
             ? { left: false, right: false, up: false, down: false, jumpHeld: false, jumpPressed: false }
             : snap;
+        if (T.levelDef?.holdEruptionOnTitle) T.holdEruption = !!this.titleCard;
         this.player.update(playerInput, dt);
         this.input.endFrame();
 
@@ -1904,7 +1916,7 @@ class Game {
         this.look = 0;
         const arena = this.arenaCameraTarget();
         this.camX = arena ? arena.x : Math.max(0, this.player.x - this.W / 2);
-        this.camY = arena ? arena.y : this.player.y - this.H / 2 + 25;
+        this.camY = arena ? arena.y : this.player.y - this.H / 2 + (this.terrain.levelDef?.cameraOffsetY ?? 25);
     }
     updateCamera(dt) {
         const p = this.player;
@@ -1918,14 +1930,22 @@ class Game {
         this.look += (targetLook - this.look) * (1 - Math.exp(-2.8 * dt));
         const arena = this.arenaCameraTarget();
         const tx = arena ? arena.x : Math.max(0, Math.min(this.terrain.endX - this.W, p.x + this.look - this.W / 2));
-        const ty = arena ? arena.y : Math.max(minY, Math.min(maxY, p.y - this.H / 2 + 25));
+        const climb = def?.cameraRiseLook && !p.grounded ? Math.min(def.cameraRiseLook, Math.max(0, -p.ysp * 6)) : 0;
+        const ty = arena ? arena.y : Math.max(minY, Math.min(maxY, p.y - this.H / 2 + (def?.cameraOffsetY ?? 25) - climb));
         this.camX += (tx - this.camX) * (1 - Math.exp(-9 * dt));
         this.camY += (ty - this.camY) * (1 - Math.exp(-6.5 * dt));
     }
 
-    /** Helper to draw a sprite rect from `assets/palmtree_objects.png`. */
+    // A stage can keep the party on the native sprite sheet while giving
+    // objects and enemies the usual relief shading.
+    get playerPresentation() {
+        const def = this.terrain.levelDef;
+        return def?.playerPresentation ?? def?.spritePresentation;
+    }
+
     drawModelSprite(ctx, source, sx, sy, w, h, dx, dy, dw, dh) {
-        if (this.terrain.levelDef?.spritePresentation === 'volume'
+        const style = source === this.scarSheet ? this.playerPresentation : this.terrain.levelDef?.spritePresentation;
+        if (style === 'volume'
             && window.ScarSpriteModels?.draw(ctx, source, sx, sy, w, h, dx, dy, dw, dh, this.terrain.levelDef.spriteStyle)) return;
         ctx.drawImage(source, sx, sy, w, h, dx, dy, dw, dh);
     }
@@ -3471,9 +3491,28 @@ class Game {
             ctx.beginPath(); ctx.arc(0, 0, R + 3.5, 0, TAU); ctx.stroke();
             ctx.restore();
         }
+        if (p.character === 'rosie' && window.RosieArt) {
+            // The original sheet has a tucked hop but no separate spin frames.
+            // Keep the existing volume lighting behind her, never over the sprite.
+            if (this.playerPresentation === 'volume') {
+                const glow = ctx.createRadialGradient(0, 0, R * .55, 0, 0, R + 2);
+                glow.addColorStop(0, 'rgba(244,116,191,0)');
+                glow.addColorStop(.8, 'rgba(244,116,191,.65)');
+                glow.addColorStop(1, 'rgba(244,116,191,0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath(); ctx.arc(0, 0, R + 2, 0, TAU); ctx.fill();
+            }
+            ctx.save();
+            if (p.grounded) ctx.rotate(p.ballSpin);
+            // Cancel RosieArt's standing enlargement for the smaller rolling hitbox.
+            ctx.scale(1 / 1.2, 1 / 1.2);
+            window.RosieArt.draw(ctx, 0, R * 1.2, this.terrain.clock, { state: 'hop', facing: p.facing });
+            ctx.restore();
+            return;
+        }
         ctx.rotate(p.ballSpin);
-        ctx.fillStyle = p.character === 'rosie' ? '#8c2d78' : BLUE_D; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
-        ctx.fillStyle = p.character === 'rosie' ? '#f474bf' : BLUE;
+        ctx.fillStyle = BLUE_D; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+        ctx.fillStyle = BLUE;
         for (let i = 0; i < 5; i++) {
             const a = i * TAU / 5;
             ctx.beginPath();
@@ -3494,7 +3533,7 @@ class Game {
         if(this.terrain.levelDef?.spriteStyle==='cel' && p.character!=='rosie'){
             ctx.strokeStyle='#19162d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.stroke();
             ctx.fillStyle='rgba(245,245,255,.65)';ctx.beginPath();ctx.ellipse(-4,-5,5,3,-.4,0,TAU);ctx.fill();
-        }else if (this.terrain.levelDef?.spritePresentation === 'volume') {
+        }else if (this.playerPresentation === 'volume') {
             const light = ctx.createRadialGradient(-5, -6, 1, 2, 3, R + 3);
             light.addColorStop(0, 'rgba(190,240,255,.62)');
             light.addColorStop(.48, 'rgba(170,210,255,0)');

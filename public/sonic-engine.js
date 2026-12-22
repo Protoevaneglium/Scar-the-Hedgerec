@@ -2104,9 +2104,18 @@
     }
 
     Terrain.LEVELS = {};
+    // These shipped acts predate the party requirement. Zone 2 also has its
+    // own reunion and tag-assist NPC. Never infer exceptions from zone numbers.
+    const legacyPartyExceptions = new Set([
+        'z1_act2', 'z1_act3', 'z2_act1', 'z2_act2', 'z2_act3',
+        'z3_act1', 'z4_act1', 'z4_act2', 'z4_act3',
+    ]);
     Terrain.registerLevel = function (id, def) {
-        Terrain.LEVELS[id] = { id, ...def };
-        return Terrain.LEVELS[id];
+        const level = { id, ...def };
+        // Older copies of the normal template explicitly set companion to null.
+        if (level.inCampaign !== false && !legacyPartyExceptions.has(id)) level.companion = 'rosie';
+        Terrain.LEVELS[id] = level;
+        return level;
     };
 
     /* ======================================================================

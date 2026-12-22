@@ -63,7 +63,7 @@
         isBossAct: false,         // true on Act 3 Boss Acts (adds ★ BOSS ACT ★ badge & Capsule finish)
         spritePresentation: 'volume', // Shared 2.5D sprite relief; keep movement and hitboxes in the 2D core.
         changingSkies: true,      // Shared day/dusk/night/dawn cycle; optional four-color-triple skyPalettes.
-        companion: null,         // Set 'rosie' for a following partner and E / on-screen character swapping.
+        companion: 'rosie',      // Required in every new act. E swaps Scar and Rosey in place.
         // hazardKnockback: { x: -4.8, y: -4.2 }, // Optional shared damage launch override.
         // onPlayerPlaced(terrain, player) {}, // Reset environmental state immediately on placement/retry.
         animalZone: 'ehz',        // Sonic 2 pair; alternatively animalTypes: ['flicky', 'ricky'].

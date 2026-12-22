@@ -460,13 +460,15 @@ public final class ReleaseSmokeTest {
             checkNativeController();
 
             JSONArray stages = new JSONArray((String)new JSONTokener(js("JSON.stringify(window.sonicGame.getCampaignStages())")).nextValue());
-            assertEquals(12, stages.length());
+            assertEquals(14, stages.length());
             assertEquals("z3_act1", stages.getString(6));
             assertEquals("z3_act2", stages.getString(7));
             assertEquals("z3_act3", stages.getString(8));
             assertEquals("z4_act1", stages.getString(9));
             assertEquals("z4_act2", stages.getString(10));
             assertEquals("z4_act3", stages.getString(11));
+            assertEquals("z5_act1", stages.getString(12));
+            assertEquals("z5_act2", stages.getString(13));
             for (int i=0;i<stages.length();i++) {
                 String stage = stages.getString(i);
                 Log.i("ScarQA", "Rendering checkpoints and lifecycle test: " + stage);
