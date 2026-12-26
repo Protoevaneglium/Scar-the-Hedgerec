@@ -2204,6 +2204,8 @@
             this.rings = 0;
             this.score = 0;
             this.lives = 3;
+            // One bit per Chaos Emerald. The party shares this inventory across acts.
+            this.emeraldMask = terrain.levelDef?.startingEmeralds || 0;
             this.nextLifeRings = 100;
             this.gameOver = false;
             this.gameOverReason = null;
@@ -2213,6 +2215,13 @@
         }
 
         emit(name, data) { const fn = this.events[name]; if (fn) fn(data, this); }
+
+        collectEmerald(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= 7 || (this.emeraldMask & (1 << index))) return false;
+            this.emeraldMask |= 1 << index;
+            this.emit('chaosEmerald', index);
+            return true;
+        }
 
         addRings(n = 1) {
             if (!Number.isSafeInteger(n) || n <= 0) return;

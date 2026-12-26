@@ -63,7 +63,7 @@ async function checkLaunch(browser, url, mode) {
         await page.waitForFunction(() => window.sonicGame && window.RosieArt?.loaded);
         const stages = await page.evaluate(() => sonicGame.getCampaignStages().filter(id =>
             ['z2_act2','z2_act3'].includes(id) || SonicEngine.Terrain.LEVELS[id]?.companion === 'rosie'));
-        for (const id of ['z2_act2','z2_act3','z3_act2','z3_act3','z5_act1','z5_act2']) assert(stages.includes(id), id);
+        for (const id of ['z2_act2','z2_act3','z3_act2','z3_act3','z5_act1','z5_act2','z5_act3']) assert(stages.includes(id), id);
         for (const stage of stages) {
             const party = await page.evaluate(id => {
                 const g = sonicGame;

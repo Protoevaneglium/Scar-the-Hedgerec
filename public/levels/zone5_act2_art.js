@@ -142,7 +142,7 @@
     }
     function background(c, g) {
         const { W, H, camX: X, camY: Y, terrain: t } = g, clock = t.clock;
-        const sky = root.SonicEngine.skyColors(skies, g.player.x / t.endX, clock, t.timeEra);
+        const sky = root.SonicEngine.skyColors(t.levelDef.skyPalettes || skies, g.player.x / t.endX, clock, t.timeEra);
         const art = textures();
         c.save();
         c.imageSmoothingEnabled = false;
@@ -354,7 +354,7 @@
         const { peak, clock } = g.terrain, v = g.view;
         c.save();
         c.imageSmoothingEnabled = false;
-        if (v.x0 < 8512 && v.x1 > 5570) {
+        if (peak.hollow !== false && v.x0 < 8512 && v.x1 > 5570) {
             const a = 5570, w = 8512 - a;
             box(c, grad(c, 340, 630, '#151644', '#343388', '#2b82ad', '#132654'), a, -540, w, 1890);
             for (let x = 5632; x < 8500; x += 112) {
@@ -368,7 +368,7 @@
             }
         }
         for (let x = floor((v.x0 - 168) / 540) * 540; x < v.x1 + 200; x += 540) {
-            if (x > 5580 && x < 8512) continue;
+            if (peak.hollow !== false && x > 5580 && x < 8512) continue;
             const y = peak.main.f(max(0, min(x, g.terrain.endX)));
             c.drawImage(textures().pines, x - 168, round(y - 206), 336, 284);
         }
@@ -414,7 +414,7 @@
             // obscures the bottom of the running circle.
             deck(c, g, h, peak.main, max(h.x0, v.x0), min(h.x1, v.x1));
         }
-        for (const x of [20, 480, 915, 1756, 2300, 2650, 5730, 6520, 7192, 7880, 8392,
+        for (const x of peak.crystals || [20, 480, 915, 1756, 2300, 2650, 5730, 6520, 7192, 7880, 8392,
             12460, 12920, 13660, 14600, 15388, 19300, 20096, 20516, 21200, 21486]) {
             if (x < v.x0 || x > v.x1) continue;
             const y = peak.main.f(x);
@@ -669,5 +669,6 @@
         cube(c, 0, 0, g.terrain.clock);
         c.restore();
     }
-    root.FrozenPeakArt = { background, back, loops, terrain, platform, front, foreground, hud };
+    root.FrozenPeakArt = { background, back, loops, terrain, platform, front, foreground, hud,
+        box, poly, grad, gem, glint, icicles, cluster };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -208,6 +208,8 @@
             this.text(ctx, ac.meta.isBossAct ? 'ZONE CLEAR!' : 'ACT CLEAR!', 204, 152, 35);
             this.text(ctx, `ACT ${ac.meta.act}`, 750, 147, 19, GOLD, 'right');
             this.text(ctx, ac.meta.zoneName, 206, 193, 17, CYAN, 'left', 540);
+            if (g.terrain.boss?.emeralds?.length && g.player.emeraldMask === 127)
+                this.text(ctx, 'ALL 7 CHAOS EMERALDS', 751, 193, 15, GOLD, 'right');
             const completed = ac.phase !== 'intro' && ac.phase !== 'tally';
             const praise = g.stageTime < 60 ? 'amazing' : g.stageTime < 120 ? 'outstanding' : g.stageTime < 180 ? 'awesome' : 'great';
             // Praise is a completion flourish, not a new score/rank system.

@@ -4,7 +4,11 @@
 
 **Scar the Hedgerec** is a high-speed 16-bit retro platformer built on an authentic 360-degree fixed-point physics engine. Designed as a clean, cross-platform (**Windows, Linux, macOS, and Termux / Android**) HTML5 Canvas & JavaScript game with zero external runtime dependencies required.
 
-📱 **[Download Android APK v0.0.14](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.14/scar-the-hedgerec-v0.0.14.apk)** — all fourteen acts, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+📱 **[Download Android APK v0.0.15](https://github.com/Protoevaneglium/Scar-the-Hedgerec/releases/download/v0.0.15/scar-the-hedgerec-v0.0.15.apk)** — all 15 acts through Frostfall, offline, Android 8.0+. [Android build and test details](ANDROID.md).
+
+**Zone 5 Act 3 — Frostfall.** Clear Frozen Peak or open `/?stage=z5_act3&nointro` on the local game server. Ride the ice chutes, look for the giant ring above the second loop and touch a purple cube to warp to one of three random paths. All paths lead to Bubbles on the last snowfield.
+
+Dodge the fireballs, back away from his fire breath and jump over the frost wave and his jaws. Attack when the gold stars appear. **Scar** can jump or roll into Bubbles. **Rosey** must run and hold **Down** to burrow through the soft snow under him. Release Down or jump to surface. Switch with **E** or the on-screen button. His eyes are the last two Chaos Emeralds. Catch them or let them fly to you, then jump on the capsule button to free the animals.
 
 **v0.0.14 — Zone 5** Clear Cinder Rival to enter Magma Coil. Outrun rising lava, then cross three 3D ice passages in Frozen Peak with Scar and Rosey in their original 2D sprites. Six cubes invert the playfield for 20 seconds each. Switch characters with E or the on-screen button and keep your momentum and power-ups.
 

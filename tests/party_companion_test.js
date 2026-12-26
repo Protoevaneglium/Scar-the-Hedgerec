@@ -17,7 +17,7 @@ test('the supplied Rosey sheet stays intact, including the original credit panel
         '89c38baf72885d5c3c84b61d03d5089abbde5c7e8de6a1a104b92f12a9a6c6cc');
 });
 test('every level appearance renders Rosey from the same original Sonic CD sheet',()=>{
-    for(const id of ['z3_act2','z3_act3','z5_act1','z5_act2'])assert(partyStages.includes(id),id+' needs Rosey');
+    for(const id of ['z3_act2','z3_act3','z5_act1','z5_act2','z5_act3'])assert(partyStages.includes(id),id+' needs Rosey');
     for(const stage of ['z2_act2','z2_act3',...partyStages]){
         const h=createGameHarness({stage}),g=h.game,art=h.sandbox.RosieArt;
         let nativeDraws=0;

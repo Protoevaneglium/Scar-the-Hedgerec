@@ -21,6 +21,7 @@ All campaign acts, including Palmtree Panic, use the same object initialization,
 - Use shared player events for sound feedback. Trap doors play the same opening/closing cues wherever placed; common actions and Scar's voice cues keep their mappings across acts. Stage music remains configurable.
 - Keep title cards, completion tally, checkpoint recovery and restart behavior. Score, lives and shield carry between acts; rings, act time and temporary power-ups start fresh.
 - The shared runtime saves the current act and safe checkpoint for reload/app recovery, and commits the next act when a goal is reached. Resumes keep score, lives and shield; rings, act time and temporary power-ups restart. Use `SonicEngine.roundRectPath` for rounded canvas paths so older WebViews can render them.
+- The party shares seven Chaos Emerald slots. An act may supply a `startingEmeralds` bit mask. Use `player.collectEmerald(index)` for indices 0–6. The engine emits `chaosEmerald` once per new stone and keeps `player.emeraldMask` through swaps, respawns, saves and campaign carryover. Older saves start with the act's own mask. Frostfall (`z5_act3`) starts with the first five stones and uses the last two as Bubbles' eyes.
 - Layouts, palettes, music, enemy rosters and optional object placements remain creative choices. Marked wall-kick routes, Kitt's locked boss capsule, and Molten Sanctuary's lava and Rosey gate are intentional extensions of the foundation.
 
 ### Owner's Reference Baseline: Layered Routes and 2.5D Presentation

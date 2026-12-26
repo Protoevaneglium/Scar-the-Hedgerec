@@ -112,6 +112,7 @@
         if (!main) line(c, bottom, '#b0774e', 3);
     }
     const Art = {
+        loadFire, spriteFlame,
         skyColors: (progress, clock, era) => root.SonicEngine.skyColors(palettes, progress, clock, era),
         drawBackground(c, g) {
             loadFire();

@@ -17,7 +17,7 @@
     }
 
     SonicEngine.Terrain.registerLevel(LEVEL_ID, {
-        title: 'Frozen Peak Act 2', zone: 5, zoneName: 'FROZEN PEAK', act: 2, isBossAct: false,
+        title: 'Frozen Peak Act 2', zone: 5, zoneName: 'FROZEN PEAK', act: 2, isBossAct: false, nextStage: 'z5_act3',
         spritePresentation: 'volume', playerPresentation: 'native', changingSkies: true, companion: 'rosie',
         animalTypes: ['pocky', 'ricky'], bgm: 'assets/frozen_peak_sprint.mp3',
         startX: 0, endX: 21600, deathY: 1320, cameraMinY: -440, cameraMaxY: 810, cameraRiseLook: 46, cameraOffsetY: -38,

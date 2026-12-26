@@ -100,6 +100,9 @@
 <script src="levels/zone5_act1.js"></script>
 <script src="levels/zone5_act2_art.js"></script>
 <script src="levels/zone5_act2.js"></script>
+<script src="levels/bubbles_boss.js"></script>
+<script src="levels/zone5_act3_art.js"></script>
+<script src="levels/zone5_act3.js"></script>
 <script>
 'use strict';
 const { PHYS, HITBOX, STATE, Terrain, Player, MODE_FRAMES, PALMTREE_SPRITES, toDeg, TAU } = window.SonicEngine;
@@ -1140,7 +1143,8 @@ class Game {
         try {
             const partyContinues = stage === this.stageName ? !!p.companion : Terrain.LEVELS[stage]?.companion === 'rosie';
             const character = partyContinues && p.character === 'rosie' ? 'rosie' : 'scar';
-            localStorage.setItem(this.progressKey(), JSON.stringify({ version: 1, stage, checkpoint, score, lives, shield, character }));
+            localStorage.setItem(this.progressKey(), JSON.stringify({ version: 1, stage, checkpoint, score, lives, shield, character,
+                emeraldMask: p.emeraldMask }));
             return true;
         } catch (_) { return false; }
     }
@@ -1179,6 +1183,11 @@ class Game {
             missileReflect: () => audio.spinner(),
             lavaIgnite: () => audio.lavaIgnite(),
             magmaRumble: () => audio.tone('sawtooth', 68, 29, .45, .045),
+            teleportCube: () => { this.scarTrail.length = 0; this.snapCamera(); audio.timeWarp(); },
+            burrow: (_data, p) => { audio.roll(); this.dust(p, 10, -p.facing, 3, '#bdfaff'); },
+            frostbite: () => audio.shatter(),
+            swallow: () => audio.tone('triangle', 420, 54, .4, .14),
+            chaosEmerald: () => { audio.timePost(); this.saveProgress(); },
             inversionCube: () => {
                 audio.tone('triangle', 659, 659, .13, .12);
                 audio.tone('triangle', 988, 988, .17, .10, .07);
@@ -1247,6 +1256,7 @@ class Game {
         });
 
         if (carryover) {
+            this.player.emeraldMask |= prevPlayer.emeraldMask;
             this.player.lives = Math.max(1, prevPlayer.lives !== undefined ? prevPlayer.lives : 3);
             this.player.score = prevPlayer.score || 0;
             this.player.shield = !!prevPlayer.shield;
@@ -1291,6 +1301,8 @@ class Game {
 
         if (opts.resume && opts.resume.stage === stageName) {
             const saved = opts.resume;
+            if (Number.isInteger(saved.emeraldMask) && saved.emeraldMask >= 0 && saved.emeraldMask <= 127)
+                this.player.emeraldMask |= saved.emeraldMask;
             this.cpIndex = saved.checkpoint < this.terrain.checkpoints.length ? saved.checkpoint : 0;
             const cp = this.terrain.checkpoints[this.cpIndex];
             this.terrain.activeCheckpoint = cp;
